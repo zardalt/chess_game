@@ -64,8 +64,10 @@ export default class King extends Piece<KingMoves> {
 
       if (!pieceName) {
         this.validMoves.move.push(pos);
+        this.hasValidMove = true;
       } else if (pieceColor === Chess.getOppPieceColor()) {
         this.validMoves.capture.push(pos);
+        this.hasValidMove = true;
       }
     }
 

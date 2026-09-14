@@ -118,25 +118,34 @@ export default class Pawn extends Piece<PawnMoves> {
     for (const pos of this.moves!) {
       if (ChessState.boardState[pos]!.pieceName) break;
 
-      if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) continue;
-
       if (this.canPromote(pos)) {
+        if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) continue;
+
         this.validMoves.promote.move = pos;
+        this.hasValidMove = true;
         continue;
       }
 
+      if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) continue;
+
       this.validMoves.move.push(pos);
+      this.hasValidMove = true;
     }
 
     this.captureMoves.forEach((pos) => {
       // Check for capturing first before enpassant
       if (ChessState.boardState[pos]!.pieceColor === Chess.getOppPieceColor()) {
         if (this.canPromote(pos)) {
+          if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) return;
+
           this.validMoves?.promote.capture.push(pos);
+          this.hasValidMove = true;
           return;
         }
 
+        if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) return;
         this.validMoves?.capture.capture.push(pos);
+        this.hasValidMove = true;
         return;
       } else {
         if (this.validMoves?.capture.enPassant) return;
@@ -150,7 +159,9 @@ export default class Pawn extends Piece<PawnMoves> {
             (ChessState.boardState[enPassantPos]!.pieceState as PawnState)
               .enPassantLiable
           ) {
+            if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) return;
             this.validMoves!.capture.enPassant = [pos, enPassantPos];
+            this.hasValidMove = true;
           }
         } catch {}
       }

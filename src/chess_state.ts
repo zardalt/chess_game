@@ -46,6 +46,8 @@ export default class ChessState {
     queen: Queen,
     king: King,
   };
+  static isCheckMate = false;
+  static isStalemate = false;
 
   static addEvents() {
     this.pieceController = new AbortController();
@@ -494,10 +496,7 @@ export default class ChessState {
       "check",
     );
 
-    const kingPos = match(this.turn, {
-      white: () => this.whiteKingPos,
-      black: () => this.blackKingPos,
-    });
+    const kingPos = Chess.getKingPos();
 
     for (const pos of match(this.turn, {
       white: () => this.whitePiecesPos,
@@ -584,6 +583,33 @@ export default class ChessState {
     return allowedPositions;
   }
 
+  static detectCheckAndStaleMate() {
+    let isCheckOrStaleMate = true;
+
+    for (const pos of match(ChessState.turn, {
+      white: () => this.whitePiecesPos,
+      black: () => this.blackPiecesPos,
+    })) {
+      const pieceInfo = this.boardState[pos]!;
+      assert(pieceInfo.piece);
+
+      pieceInfo.piece!.calculateValidMoves();
+
+      if (pieceInfo.piece!.hasValidMove) {
+        isCheckOrStaleMate = false;
+        break;
+      }
+    }
+
+    if (isCheckOrStaleMate) {
+      if (this.kingInCheck) {
+        this.isCheckMate = true;
+      } else {
+        this.isStalemate = true;
+      }
+    }
+  }
+
   static postOperation() {
     this.detectCheck();
     this.switchTurn();
@@ -626,5 +652,13 @@ export default class ChessState {
     this.removeEvents();
     this.turn = this.turn === "white" ? "black" : "white";
     this.addEvents();
+    this.detectCheckAndStaleMate();
+    console.log(
+      "is checkmate:",
+      this.isCheckMate,
+      "\n",
+      "is stalemate:",
+      this.isStalemate,
+    );
   }
 }

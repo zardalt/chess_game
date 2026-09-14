@@ -46,18 +46,22 @@ export default class Bishop extends Piece<PieceMoves> {
 
     for (const moves of this.moves!) {
       for (const movePos of moves) {
-        if (ownKingInCheck && !ChessState.allowedPositions.has(movePos))
-          continue;
-
         const pieceInfo = ChessState.boardState[movePos]!;
 
         if (!pieceInfo.pieceName) {
+          if (ownKingInCheck && !ChessState.allowedPositions.has(movePos))
+            continue;
           this.validMoves.move.push(movePos);
+          this.hasValidMove = true;
           continue;
         }
 
-        pieceInfo.pieceColor === Chess.getOppPieceColor() &&
+        if (pieceInfo.pieceColor === Chess.getOppPieceColor()) {
+          if (ownKingInCheck && !ChessState.allowedPositions.has(movePos))
+            break;
           this.validMoves.capture.push(movePos);
+          this.hasValidMove = true;
+        }
 
         break;
       }

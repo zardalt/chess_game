@@ -65,17 +65,21 @@ export default class Knight extends Piece<PieceMoves> {
     if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
 
     this.moves!.forEach((pos) => {
-      if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) return;
-
       const info = ChessState.boardState[pos]!;
 
       if (!info.pieceName) {
+        if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) return;
+
         this.validMoves!.move.push(pos);
+        this.hasValidMove = true;
         return;
       }
 
       if (info.pieceColor === Chess.getOppPieceColor()) {
+        if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) return;
+
         this.validMoves!.capture.push(pos);
+        this.hasValidMove = true;
       }
     });
   }

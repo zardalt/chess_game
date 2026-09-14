@@ -10,6 +10,7 @@ export default abstract class Piece<T> {
   abstract calculateMoves(): void;
   abstract calculateValidMoves(): void;
   abstract pieceCallback(to: string): void;
+  hasValidMove = false;
 
   signal;
   position;

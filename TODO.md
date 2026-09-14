@@ -23,3 +23,4 @@
 - Detect checking and checkmating
 - Make the king unable to put himself in a position where he would be in check
 - If king is in check, let him not be able to move to positions where he will still be in check.
+- Make sure the castling behavior adheres to the official rules of castling
