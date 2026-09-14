@@ -107,15 +107,18 @@ export default class Pawn extends Piece<PawnMoves> {
       },
     };
 
-    // TODO: Make pawns capable of handling enpassant
-
     /*
      * If there's no piece in it's way, the pawn can move forward
      * unless it's a diagonal where the pawn can capture if the color is opposite of it's own
      */
 
+    const ownKingInCheck = ChessState.kingInCheck === ChessState.turn;
+    if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
+
     for (const pos of this.moves!) {
       if (ChessState.boardState[pos]!.pieceName) break;
+
+      if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) continue;
 
       if (this.canPromote(pos)) {
         this.validMoves.promote.move = pos;

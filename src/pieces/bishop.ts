@@ -38,8 +38,17 @@ export default class Bishop extends Piece<PieceMoves> {
       capture: [],
     };
 
+    // If king is in check and there are no allowed positions, don't bother calculating
+    // valid moves
+
+    const ownKingInCheck = ChessState.kingInCheck === ChessState.turn;
+    if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
+
     for (const moves of this.moves!) {
       for (const movePos of moves) {
+        if (ownKingInCheck && !ChessState.allowedPositions.has(movePos))
+          continue;
+
         const pieceInfo = ChessState.boardState[movePos]!;
 
         if (!pieceInfo.pieceName) {

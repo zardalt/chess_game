@@ -61,7 +61,12 @@ export default class Knight extends Piece<PieceMoves> {
       capture: [],
     };
 
+    const ownKingInCheck = ChessState.kingInCheck === ChessState.turn;
+    if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
+
     this.moves!.forEach((pos) => {
+      if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) return;
+
       const info = ChessState.boardState[pos]!;
 
       if (!info.pieceName) {

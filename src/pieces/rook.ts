@@ -37,8 +37,13 @@ export default class Rook extends Piece<PieceMoves> {
       capture: [],
     };
 
+    const ownKingInCheck = ChessState.kingInCheck === ChessState.turn;
+    if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
+
     for (const moveArr of this.moves!) {
       for (const move of moveArr) {
+        if (ownKingInCheck && !ChessState.allowedPositions.has(move)) continue;
+
         const piece = ChessState.boardState[move]!;
 
         if (!piece.pieceName) {
