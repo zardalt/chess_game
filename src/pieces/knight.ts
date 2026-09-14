@@ -6,7 +6,7 @@ export default class Knight extends Piece<PieceMoves> {
   name: PieceType = "knight";
   moves: string[] | null = null;
 
-  constructor(position: string, signal: AbortSignal) {
+  constructor(position: string, signal?: AbortSignal) {
     super(position, signal);
   }
 

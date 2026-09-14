@@ -1,5 +1,6 @@
 import Chess, { KingMoves, KingState, PieceType } from "../chess.js";
 import ChessState from "../chess_state.js";
+import { match } from "../utils.js";
 import Piece from "./pieces.js";
 
 export default class King extends Piece<KingMoves> {
@@ -135,8 +136,18 @@ export default class King extends Piece<KingMoves> {
     }
   }
 
-  pieceCallback(_: string): void {
+  pieceCallback(to: string): void {
     (ChessState.boardState[this.position]!.pieceState as KingState).hasMoved =
       true;
+
+    if (ChessState.turn === "black") {
+      ChessState.boardState[ChessState.blackKingPos]?.element.classList.remove(
+        "hint",
+        "check",
+      );
+      ChessState.blackKingPos = to;
+    } else {
+      ChessState.whiteKingPos = to;
+    }
   }
 }

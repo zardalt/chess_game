@@ -13,14 +13,15 @@ export type PieceImgs = `${PieceType}-${MinifiedPieceColor}`;
 type Chess = {
   rankNotation: "abcdefgh";
   fileNotation: "12345678";
-  whiteKingDefPos: "e8";
-  blackKingDefPos: "e1";
   pawnPromotionPopover: HTMLDivElement;
   convertNumericPosToAlpha(n: number): string;
+  convertAlphaToNumericPos(pos: string): number;
   piecesImgs: Record<string, PieceImgs>;
   getImgPath(piece: string): string;
   offsetPosition(ltrPos: string, offsetUnit: [number, number]): string;
   getOppPieceColor(): PieceColor;
+  getOppKingPos(): string;
+  getKingPos(): string;
 };
 
 const Chess: Chess = {
@@ -29,8 +30,6 @@ const Chess: Chess = {
   pawnPromotionPopover: document.getElementById(
     "pawnPromotion",
   ) as HTMLDivElement,
-  whiteKingDefPos: "e8",
-  blackKingDefPos: "e1",
   convertNumericPosToAlpha(n) {
     const rank = this.rankNotation[n % 8]!;
     const file = this.fileNotation[Math.floor(n / 8)];
@@ -39,6 +38,9 @@ const Chess: Chess = {
     assert(file);
 
     return rank + file;
+  },
+  convertAlphaToNumericPos(pos: string): number {
+    return 8 * (Number(pos[1]!) - 1) + this.rankNotation.indexOf(pos[0]!);
   },
   piecesImgs: {
     BLACK_ROOK: "rook-b",
@@ -81,6 +83,16 @@ const Chess: Chess = {
   getOppPieceColor() {
     return ChessState.turn === "white" ? "black" : "white";
   },
+  getOppKingPos() {
+    return ChessState.turn === "white"
+      ? ChessState.blackKingPos
+      : ChessState.whiteKingPos;
+  },
+  getKingPos() {
+    return ChessState.turn === "black"
+      ? ChessState.blackKingPos
+      : ChessState.whiteKingPos;
+  },
 };
 
 export default Chess;
@@ -102,6 +114,13 @@ export type KingState = {
 };
 
 export type Pieces = Pawn | Rook | Knight | Bishop | Queen | King;
+export type TypeofPieces =
+  | typeof Pawn
+  | typeof Rook
+  | typeof Knight
+  | typeof Bishop
+  | typeof Queen
+  | typeof King;
 export type PieceState = PawnState | RookState | KingState;
 
 export type PieceMoves = {

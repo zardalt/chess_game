@@ -1,5 +1,13 @@
 import ChessAnimation, { AnimationType } from "./animation.js";
-import Chess, { PieceInfo, PieceColor, PieceType, KingMoves } from "./chess.js";
+import Chess, {
+  PieceInfo,
+  PieceColor,
+  PieceType,
+  KingMoves,
+  TypeofPieces,
+  PawnMoves,
+  PieceMoves,
+} from "./chess.js";
 import { getPawnPromotion } from "./dialog.js";
 import Bishop from "./pieces/bishop.js";
 import King from "./pieces/king.js";
@@ -26,10 +34,20 @@ export default class ChessState {
   static currentHintPos: string | null;
   static currentPromotionPopover: HTMLButtonElement[] = [];
   static pawnPromotionPopoverAnchor: HTMLButtonElement | null = null;
+  static whiteKingPos = "e8";
+  static blackKingPos = "e1";
+  static kingInCheck: PieceColor | null = null;
+  static allowedPositions = new Set<string>();
+  static pieceClass: Record<PieceType, TypeofPieces> = {
+    pawn: Pawn,
+    rook: Rook,
+    knight: Knight,
+    bishop: Bishop,
+    queen: Queen,
+    king: King,
+  };
 
   static addEvents() {
-    console.log(this.whitePiecesPos, this.blackPiecesPos);
-
     this.pieceController = new AbortController();
     match(this.turn, {
       white: () => this.whitePiecesPos,
@@ -40,38 +58,12 @@ export default class ChessState {
 
       piece.element.disabled = false;
 
-      switch (piece.pieceName!) {
-        case "pawn":
-          const pawn = new Pawn(pos, this.pieceController.signal);
-          this.boardState[pos]!.piece = pawn;
-          pawn.addEventListeners();
-          break;
-        case "rook":
-          const rook = new Rook(pos, this.pieceController.signal);
-          this.boardState[pos]!.piece = rook;
-          rook.addEventListeners();
-          break;
-        case "knight":
-          const knight = new Knight(pos, this.pieceController.signal);
-          this.boardState[pos]!.piece = knight;
-          knight.addEventListeners();
-          break;
-        case "bishop":
-          const bishop = new Bishop(pos, this.pieceController.signal);
-          this.boardState[pos]!.piece = bishop;
-          bishop.addEventListeners();
-          break;
-        case "queen":
-          const queen = new Queen(pos, this.pieceController.signal);
-          this.boardState[pos]!.piece = queen;
-          queen.addEventListeners();
-          break;
-        case "king":
-          const king = new King(pos, this.pieceController.signal);
-          this.boardState[pos]!.piece = king;
-          king.addEventListeners();
-          break;
-      }
+      const pieceClass = new this.pieceClass[piece.pieceName!](
+        pos,
+        this.pieceController.signal,
+      );
+      this.boardState[pos]!.piece = pieceClass;
+      pieceClass.addEventListeners();
     });
   }
 
@@ -300,12 +292,19 @@ export default class ChessState {
   static async movePiece(from: string, to: string) {
     this.hideHints();
 
+    const fromState = ChessState.boardState[from]!;
+
+    if (fromState.pieceName === "king")
+      this.boardState[Chess.getKingPos()]!.element.classList.remove(
+        "hint",
+        "check",
+      );
+
     await new ChessAnimation("move", {
       fromPos: from,
       toPos: to,
     }).finished;
 
-    const fromState = ChessState.boardState[from]!;
     const toState = ChessState.boardState[to]!;
 
     fromState.element.disabled = true;
@@ -326,6 +325,12 @@ export default class ChessState {
 
     const fromState = ChessState.boardState[from]!;
     const toState = ChessState.boardState[captureOptions.toPos]!;
+
+    if (fromState.pieceName === "king")
+      this.boardState[Chess.getKingPos()]!.element.classList.remove(
+        "hint",
+        "check",
+      );
 
     const postMove = () => {
       fromState.element.disabled = true;
@@ -475,7 +480,112 @@ export default class ChessState {
     fromInfo.element!.appendChild(emptyImage.cloneNode());
   }
 
+  static detectCheck() {
+    // Create new piece classes for each class
+    // calculate the valid moves and if the king
+    // is in, he is in check. Calculate the path and
+    // append it to the allowedPositions set.
+
+    this.allowedPositions.clear();
+    this.kingInCheck = null;
+
+    this.boardState[Chess.getKingPos()]?.element.classList.remove(
+      "hint",
+      "check",
+    );
+
+    const kingPos = match(this.turn, {
+      white: () => this.whiteKingPos,
+      black: () => this.blackKingPos,
+    });
+
+    for (const pos of match(this.turn, {
+      white: () => this.whitePiecesPos,
+      black: () => this.blackPiecesPos,
+    })) {
+      if (this.allowedPositions.size > 0) {
+        this.allowedPositions.clear();
+        break;
+      }
+
+      if (pos === kingPos) continue;
+      const pieceInfo = this.boardState[pos]!;
+      assert(pieceInfo.pieceName);
+
+      const pieceClass = new this.pieceClass[pieceInfo.pieceName!](pos);
+      pieceClass.calculateValidMoves();
+
+      if (
+        match(
+          pieceClass.name,
+          {
+            pawn: () => (pieceClass.validMoves as PawnMoves).capture.capture,
+          },
+          (pieceClass.validMoves as PieceMoves).capture,
+        ).includes(Chess.getOppKingPos())
+      ) {
+        this.kingInCheck = Chess.getOppPieceColor();
+        this.calculateAllowedPositions(pos, pieceClass.name).forEach(
+          (allowedPos) => {
+            this.allowedPositions.add(allowedPos);
+          },
+        );
+      }
+    }
+
+    this.markKingAsChecked();
+  }
+
+  static markKingAsChecked() {
+    if (!this.kingInCheck) return;
+
+    this.boardState[Chess.getOppKingPos()]!.element.classList.add(
+      "hint",
+      "check",
+    );
+  }
+
+  static calculateAllowedPositions(
+    [ltr, ind]: string,
+    pieceName: PieceType,
+  ): string[] {
+    const allowedPositions = [ltr! + ind!];
+    if (pieceName === "knight" || pieceName === "pawn") return allowedPositions;
+
+    // If letter and number is different, then it's diagonal
+    // else it's vertical or horizontal is letter or the number
+    // is consistent respectfully
+
+    const [oppKingLtr, oppKingInd] = Chess.getOppKingPos();
+
+    const posLtrInd = Chess.rankNotation.indexOf(ltr!),
+      posNumInd = Chess.fileNotation.indexOf(ind!),
+      oppKingLtrInd = Chess.rankNotation.indexOf(oppKingLtr!),
+      oppKingNumInd = Chess.fileNotation.indexOf(oppKingInd!);
+
+    const ltrOffset =
+        posLtrInd === oppKingLtrInd ? 0 : posLtrInd > oppKingLtrInd ? -1 : 1,
+      numOffset =
+        posNumInd === oppKingNumInd ? 0 : posNumInd > oppKingNumInd ? -1 : 1;
+
+    const oppKingNumeric = Chess.convertAlphaToNumericPos(
+      oppKingLtr! + oppKingInd!,
+    );
+
+    for (let i = 1; true; i++) {
+      const newPos = Chess.offsetPosition(ltr! + ind!, [
+        i * ltrOffset,
+        i * numOffset,
+      ]);
+      if (Chess.convertAlphaToNumericPos(newPos) === oppKingNumeric) break;
+      allowedPositions.push(newPos);
+    }
+
+    return allowedPositions;
+  }
+
   static postOperation() {
+    this.detectCheck();
     this.switchTurn();
     ChessAnimation.isAnimating = false;
   }

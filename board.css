@@ -36,6 +36,7 @@
   --move: #1dced8;
   --capture: purple;
   --promote: #90b800;
+  --check: #df301c;
 }
 
 body {
@@ -146,10 +147,12 @@ button {
     background-color: var(--capture);
   }
 
-  &.promote {
-    &::before {
-      background-color: var(--promote);
-    }
+  &.promote::before {
+    background-color: var(--promote);
+  }
+
+  &.check::before {
+    background-color: var(--check);
   }
 }
 
