@@ -1,14 +1,16 @@
-import Chess, { KingMoves, KingState, PieceType } from "../chess.js";
+import Chess, { KingMoves, KingState, PawnMoves, PieceType } from "../chess.js";
 import ChessState from "../chess_state.js";
-import { match } from "../utils.js";
 import Piece from "./pieces.js";
+import { match, Trick } from "../utils.js";
 
 export default class King extends Piece<KingMoves> {
   name: PieceType = "king";
   moves: string[] | null = null;
+  ignoreKingPos;
 
-  constructor(position: string, signal?: AbortSignal) {
+  constructor(position: string, signal?: AbortSignal, ignoreKingPos?: string) {
     super(position, signal);
+    this.ignoreKingPos = ignoreKingPos;
   }
 
   calculateMoves(): void {
@@ -59,18 +61,26 @@ export default class King extends Piece<KingMoves> {
       castle: [],
     };
 
+    // For each move the king can make, ensure that it doesn't put
+    // him in a check position.
+
     for (const pos of this.moves!) {
       const { pieceName, pieceColor } = ChessState.boardState[pos]!;
 
       if (!pieceName) {
+        if (!this.ignoreKingPos && !this.validatePossibleKingMove(pos))
+          continue;
         this.validMoves.move.push(pos);
         this.hasValidMove = true;
       } else if (pieceColor === Chess.getOppPieceColor()) {
+        if (!this.ignoreKingPos && !this.validatePossibleKingMove(pos))
+          continue;
         this.validMoves.capture.push(pos);
         this.hasValidMove = true;
       }
     }
 
+    if (this.ignoreKingPos) return;
     // Validate castle
 
     if (ChessState.boardState[this.position]!.pieceState?.hasMoved) return;
@@ -136,6 +146,45 @@ export default class King extends Piece<KingMoves> {
           }
         }
     }
+  }
+
+  validatePossibleKingMove(pos: string): boolean {
+    // Act like a rook, bishop, pawn and a knight is in that position.
+    // Get the capture moves and check whether it is that piece you're
+    // acting as.
+
+    const actAsPiece = (
+      pieceType: PieceType,
+      watchOutFor: PieceType[],
+    ): boolean => {
+      const pieceClass = new ChessState.pieceClass[pieceType](
+        pos,
+        undefined,
+        this.position,
+        true,
+      );
+      pieceClass.calculateValidMoves();
+
+      for (const pos of match(
+        pieceType,
+        {
+          pawn: () => (pieceClass.validMoves as PawnMoves).capture.capture,
+        },
+        Trick<string[]>(pieceClass.validMoves!.capture),
+      )) {
+        const pieceName = ChessState.boardState[pos]!.pieceName!;
+        if (watchOutFor.includes(pieceName)) return false;
+      }
+
+      return true;
+    };
+
+    return (
+      actAsPiece("rook", ["rook", "queen"]) &&
+      actAsPiece("bishop", ["bishop", "queen"]) &&
+      actAsPiece("pawn", ["pawn"]) &&
+      actAsPiece("king", ["king"])
+    );
   }
 
   pieceCallback(to: string): void {

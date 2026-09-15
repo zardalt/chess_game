@@ -19,13 +19,13 @@ export default class Board {
 
   defaultBoardSetup: Record<number, PieceImgs> = {
     0: Chess.piecesImgs.BLACK_ROOK!,
-    7: Chess.piecesImgs.BLACK_ROOK!,
     1: Chess.piecesImgs.BLACK_KNIGHT!,
-    6: Chess.piecesImgs.BLACK_KNIGHT!,
     2: Chess.piecesImgs.BLACK_BISHOP!,
-    5: Chess.piecesImgs.BLACK_BISHOP!,
     3: Chess.piecesImgs.BLACK_QUEEN!,
     4: Chess.piecesImgs.BLACK_KING!,
+    5: Chess.piecesImgs.BLACK_BISHOP!,
+    6: Chess.piecesImgs.BLACK_KNIGHT!,
+    7: Chess.piecesImgs.BLACK_ROOK!,
     8: Chess.piecesImgs.BLACK_PAWN!,
     9: Chess.piecesImgs.BLACK_PAWN!,
     10: Chess.piecesImgs.BLACK_PAWN!,

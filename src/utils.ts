@@ -77,3 +77,16 @@ export function Trick<T, U = any>(vl: U) {
 }
 
 export const emptyImage = new Image();
+
+export function flattenObject(obj: object): string[] {
+  const flattened = [];
+
+  for (const key in obj) {
+    const val = obj[key as keyof typeof obj];
+    if (Array.isArray(val)) flattened.push(...(val as string[]));
+    else if (typeof val === "object") flattened.push(...flattenObject(val));
+    else flattened.push(val);
+  }
+
+  return flattened;
+}

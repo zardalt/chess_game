@@ -15,7 +15,7 @@ import Knight from "./pieces/knight.js";
 import Pawn from "./pieces/pawn.js";
 import Queen from "./pieces/queen.js";
 import Rook from "./pieces/rook.js";
-import { assert, match, Trick, emptyImage } from "./utils.js";
+import { assert, match, Trick, emptyImage, flattenObject } from "./utils.js";
 
 type CaptureOptions = {
   toPos: string;
@@ -511,7 +511,14 @@ export default class ChessState {
       const pieceInfo = this.boardState[pos]!;
       assert(pieceInfo.pieceName);
 
-      const pieceClass = new this.pieceClass[pieceInfo.pieceName!](pos);
+      // In case, pieceClass is a Pawn, don't set
+      // enpassant is set to false
+      const pieceClass = new this.pieceClass[pieceInfo.pieceName!](
+        pos,
+        undefined,
+        undefined,
+        true,
+      );
       pieceClass.calculateValidMoves();
 
       if (
@@ -584,8 +591,6 @@ export default class ChessState {
   }
 
   static detectCheckAndStaleMate() {
-    let isCheckOrStaleMate = true;
-
     for (const pos of match(ChessState.turn, {
       white: () => this.whitePiecesPos,
       black: () => this.blackPiecesPos,
@@ -595,18 +600,13 @@ export default class ChessState {
 
       pieceInfo.piece!.calculateValidMoves();
 
-      if (pieceInfo.piece!.hasValidMove) {
-        isCheckOrStaleMate = false;
-        break;
-      }
+      if (pieceInfo.piece!.hasValidMove) return;
     }
 
-    if (isCheckOrStaleMate) {
-      if (this.kingInCheck) {
-        this.isCheckMate = true;
-      } else {
-        this.isStalemate = true;
-      }
+    if (this.kingInCheck) {
+      this.isCheckMate = true;
+    } else {
+      this.isStalemate = true;
     }
   }
 

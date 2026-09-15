@@ -5,9 +5,11 @@ import ChessState from "../chess_state.js";
 export default class Bishop extends Piece<PieceMoves> {
   name: PieceType = "bishop";
   moves: string[][] | null = null;
+  ignoreKingPos;
 
-  constructor(position: string, signal?: AbortSignal) {
+  constructor(position: string, signal?: AbortSignal, ignoreKingPos?: string) {
     super(position, signal);
+    this.ignoreKingPos = ignoreKingPos;
   }
 
   calculateMoves(): void {
@@ -41,11 +43,14 @@ export default class Bishop extends Piece<PieceMoves> {
     // If king is in check and there are no allowed positions, don't bother calculating
     // valid moves
 
-    const ownKingInCheck = ChessState.kingInCheck === ChessState.turn;
+    const ownKingInCheck = this.ignoreKingPos
+      ? false
+      : ChessState.kingInCheck === ChessState.turn;
     if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
 
     for (const moves of this.moves!) {
       for (const movePos of moves) {
+        if (movePos === this.ignoreKingPos) continue;
         const pieceInfo = ChessState.boardState[movePos]!;
 
         if (!pieceInfo.pieceName) {

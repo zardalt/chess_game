@@ -5,9 +5,11 @@ import Piece from "./pieces.js";
 export default class Rook extends Piece<PieceMoves> {
   name = "rook" as PieceType;
   moves: string[][] | null = null;
+  ignoreKingPos: string | undefined = undefined;
 
-  constructor(position: string, signal?: AbortSignal) {
+  constructor(position: string, signal?: AbortSignal, ignoreKingPos?: string) {
     super(position, signal);
+    this.ignoreKingPos = ignoreKingPos;
   }
 
   calculateMoves(): void {
@@ -37,11 +39,15 @@ export default class Rook extends Piece<PieceMoves> {
       capture: [],
     };
 
-    const ownKingInCheck = ChessState.kingInCheck === ChessState.turn;
+    const ownKingInCheck = this.ignoreKingPos
+      ? false
+      : ChessState.kingInCheck === ChessState.turn;
     if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
 
     for (const moveArr of this.moves!) {
       for (const move of moveArr) {
+        if (move === this.ignoreKingPos) continue;
+
         const piece = ChessState.boardState[move]!;
 
         if (piece.pieceColor === ChessState.turn) break;
