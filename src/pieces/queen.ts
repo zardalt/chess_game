@@ -36,19 +36,25 @@ export default class Queen extends Piece<PieceMoves> {
     const ownKingInCheck = ChessState.kingInCheck === ChessState.turn;
     if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
 
+    const interPiece = ChessState.interrogatedPiecesTable[this.position];
+
+    const moveIsNotValid = (pos: string) =>
+      (ownKingInCheck && !ChessState.allowedPositions.has(pos)) ||
+      (interPiece && !interPiece.has(pos));
+
     for (const movesPosArr of this.moves!) {
       for (const pos of movesPosArr) {
         const { pieceName, pieceColor } = ChessState.boardState[pos]!;
 
         if (!pieceName) {
-          if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) continue;
+          if (moveIsNotValid(pos)) continue;
           this.validMoves.move.push(pos);
           this.hasValidMove = true;
           continue;
         }
 
         if (pieceColor === Chess.getOppPieceColor()) {
-          if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) break;
+          if (moveIsNotValid(pos)) break;
           this.validMoves.capture.push(pos);
           this.hasValidMove = true;
         }

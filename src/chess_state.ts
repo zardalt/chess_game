@@ -15,7 +15,7 @@ import Knight from "./pieces/knight.js";
 import Pawn from "./pieces/pawn.js";
 import Queen from "./pieces/queen.js";
 import Rook from "./pieces/rook.js";
-import { assert, match, Trick, emptyImage, flattenObject } from "./utils.js";
+import { assert, match, Trick, emptyImage } from "./utils.js";
 
 type CaptureOptions = {
   toPos: string;
@@ -48,6 +48,7 @@ export default class ChessState {
   };
   static isCheckMate = false;
   static isStalemate = false;
+  static interrogatedPiecesTable: Record<string, Set<string>> = {};
 
   static addEvents() {
     this.pieceController = new AbortController();
@@ -171,7 +172,7 @@ export default class ChessState {
       {
         pawn: () => (piece as Pawn).validMoves!.capture.capture,
       },
-      Trick<string[]>(piece.validMoves!.capture),
+      () => Trick<string[]>(piece.validMoves!.capture),
     ).forEach((toPos) => {
       const element = this.boardState[toPos]!.element;
 
@@ -527,15 +528,20 @@ export default class ChessState {
           {
             pawn: () => (pieceClass.validMoves as PawnMoves).capture.capture,
           },
-          (pieceClass.validMoves as PieceMoves).capture,
+          () => (pieceClass.validMoves as PieceMoves).capture,
         ).includes(Chess.getOppKingPos())
       ) {
         this.kingInCheck = Chess.getOppPieceColor();
-        this.calculateAllowedPositions(pos, pieceClass.name).forEach(
-          (allowedPos) => {
-            this.allowedPositions.add(allowedPos);
+        match(
+          pieceClass.name,
+          {
+            knight: () => [pos],
+            pawn: () => [pos],
           },
-        );
+          () => this.calculateAllowedPositions(pos, Chess.getOppKingPos()),
+        ).forEach((allowedPos) => {
+          this.allowedPositions.add(allowedPos);
+        });
       }
     }
 
@@ -553,29 +559,36 @@ export default class ChessState {
 
   static calculateAllowedPositions(
     [ltr, ind]: string,
-    pieceName: PieceType,
+    destination: string,
   ): string[] {
     const allowedPositions = [ltr! + ind!];
-    if (pieceName === "knight" || pieceName === "pawn") return allowedPositions;
 
     // If letter and number is different, then it's diagonal
     // else it's vertical or horizontal is letter or the number
     // is consistent respectfully
 
-    const [oppKingLtr, oppKingInd] = Chess.getOppKingPos();
+    const [destinationLtr, destinationInd] = destination;
 
     const posLtrInd = Chess.rankNotation.indexOf(ltr!),
       posNumInd = Chess.fileNotation.indexOf(ind!),
-      oppKingLtrInd = Chess.rankNotation.indexOf(oppKingLtr!),
-      oppKingNumInd = Chess.fileNotation.indexOf(oppKingInd!);
+      destinationLtrInd = Chess.rankNotation.indexOf(destinationLtr!),
+      destinationNumInd = Chess.fileNotation.indexOf(destinationInd!);
 
     const ltrOffset =
-        posLtrInd === oppKingLtrInd ? 0 : posLtrInd > oppKingLtrInd ? -1 : 1,
+        posLtrInd === destinationLtrInd
+          ? 0
+          : posLtrInd > destinationLtrInd
+            ? -1
+            : 1,
       numOffset =
-        posNumInd === oppKingNumInd ? 0 : posNumInd > oppKingNumInd ? -1 : 1;
+        posNumInd === destinationNumInd
+          ? 0
+          : posNumInd > destinationNumInd
+            ? -1
+            : 1;
 
-    const oppKingNumeric = Chess.convertAlphaToNumericPos(
-      oppKingLtr! + oppKingInd!,
+    const destinationNumeric = Chess.convertAlphaToNumericPos(
+      destinationLtr! + destinationInd!,
     );
 
     for (let i = 1; true; i++) {
@@ -583,7 +596,7 @@ export default class ChessState {
         i * ltrOffset,
         i * numOffset,
       ]);
-      if (Chess.convertAlphaToNumericPos(newPos) === oppKingNumeric) break;
+      if (Chess.convertAlphaToNumericPos(newPos) === destinationNumeric) break;
       allowedPositions.push(newPos);
     }
 
@@ -652,7 +665,13 @@ export default class ChessState {
     this.removeEvents();
     this.turn = this.turn === "white" ? "black" : "white";
     this.addEvents();
+    this.setInterrogatedPieces();
     this.detectCheckAndStaleMate();
+
+    console.log(this.interrogatedPiecesTable);
+
+    if (this.isCheckMate || this.isStalemate) this.removeEvents();
+
     console.log(
       "is checkmate:",
       this.isCheckMate,
@@ -660,5 +679,75 @@ export default class ChessState {
       "is stalemate:",
       this.isStalemate,
     );
+  }
+
+  // Pieces that whose moves are bounded
+  // because moving to a certain position
+  // will put the king in check. This is
+  // done to satisfy the rule of online chess that
+  // is, players can't put their own king in check.
+  static setInterrogatedPieces() {
+    this.interrogatedPiecesTable = {};
+
+    const kingPos = Chess.getKingPos();
+
+    const queen = new Queen(kingPos);
+    queen.calculateMoves();
+
+    for (const posArr of queen.moves!) {
+      let pieceUnderInterrogation: string | null = null;
+
+      for (const pos of posArr) {
+        const piece = this.boardState[pos]!;
+
+        if (!piece.pieceName) continue;
+
+        if (piece!.pieceColor === this.turn) {
+          if (pieceUnderInterrogation) break;
+          pieceUnderInterrogation = pos;
+          continue;
+        }
+
+        if (!pieceUnderInterrogation) break;
+
+        switch (piece!.pieceName) {
+          case "pawn":
+          case "knight":
+          case "king":
+            // Pawns, kings and knights
+            // are no threat
+            break;
+          case "queen":
+            this.interrogatedPiecesTable[pieceUnderInterrogation!] = new Set(
+              this.calculateAllowedPositions(pos, kingPos),
+            );
+            break;
+          case "bishop":
+          case "rook":
+            if (
+              Math.abs(
+                Chess.rankNotation.indexOf(pos[0]!) -
+                  Chess.rankNotation.indexOf(pieceUnderInterrogation![0]!),
+              ) ===
+              Math.abs(
+                Chess.fileNotation.indexOf(pos[1]!) -
+                  Chess.fileNotation.indexOf(pieceUnderInterrogation![1]!),
+              )
+            ) {
+              if (piece!.pieceName === "bishop")
+                this.interrogatedPiecesTable[pieceUnderInterrogation!] =
+                  new Set(this.calculateAllowedPositions(pos, kingPos));
+
+              break;
+            }
+            if (piece!.pieceName === "rook")
+              this.interrogatedPiecesTable[pieceUnderInterrogation!] = new Set(
+                this.calculateAllowedPositions(pos, kingPos),
+              );
+        }
+
+        break;
+      }
+    }
   }
 }

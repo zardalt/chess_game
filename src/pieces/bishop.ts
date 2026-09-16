@@ -48,22 +48,29 @@ export default class Bishop extends Piece<PieceMoves> {
       : ChessState.kingInCheck === ChessState.turn;
     if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
 
+    const interPiece = ChessState.interrogatedPiecesTable[this.position];
+
+    const moveIsNotValid = (movePos: string) => {
+      return (
+        (ownKingInCheck && !ChessState.allowedPositions.has(movePos)) ||
+        (interPiece && !interPiece.has(movePos))
+      );
+    };
+
     for (const moves of this.moves!) {
       for (const movePos of moves) {
         if (movePos === this.ignoreKingPos) continue;
         const pieceInfo = ChessState.boardState[movePos]!;
 
         if (!pieceInfo.pieceName) {
-          if (ownKingInCheck && !ChessState.allowedPositions.has(movePos))
-            continue;
+          if (moveIsNotValid(movePos)) continue;
           this.validMoves.move.push(movePos);
           this.hasValidMove = true;
           continue;
         }
 
         if (pieceInfo.pieceColor === Chess.getOppPieceColor()) {
-          if (ownKingInCheck && !ChessState.allowedPositions.has(movePos))
-            break;
+          if (moveIsNotValid(movePos)) break;
           this.validMoves.capture.push(movePos);
           this.hasValidMove = true;
         }

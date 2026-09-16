@@ -7,7 +7,7 @@ import Chess, {
   PieceColor,
 } from "./chess.js";
 import ChessState from "./chess_state.js";
-import { isMultipleOf, match } from "./utils.js";
+import { isMultipleOf, match, Trick } from "./utils.js";
 
 export default class Board {
   board: HTMLDivElement;
@@ -114,7 +114,7 @@ export default class Board {
                 return { hasMoved: false } as PieceState;
               },
             },
-            null,
+            () => null,
           );
 
           match(
@@ -123,7 +123,7 @@ export default class Board {
               white: () => ChessState.whitePiecesPos,
               black: () => ChessState.blackPiecesPos,
             },
-            "" as unknown as Set<string>,
+            () => Trick(""),
           ).add(cellId);
         }
 

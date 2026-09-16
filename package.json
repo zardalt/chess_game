@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "watch": "npx tsc --watch"
+  },
   "devDependencies": {
     "typescript": "^7.0.2"
   }

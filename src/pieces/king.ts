@@ -170,7 +170,7 @@ export default class King extends Piece<KingMoves> {
         {
           pawn: () => (pieceClass.validMoves as PawnMoves).capture.capture,
         },
-        Trick<string[]>(pieceClass.validMoves!.capture),
+        () => Trick(pieceClass.validMoves!.capture),
       )) {
         const pieceName = ChessState.boardState[pos]!.pieceName!;
         if (watchOutFor.includes(pieceName)) return false;

@@ -64,11 +64,17 @@ export default class Knight extends Piece<PieceMoves> {
     const ownKingInCheck = ChessState.kingInCheck === ChessState.turn;
     if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
 
+    const interPiece = ChessState.interrogatedPiecesTable[this.position];
+
+    const moveIsNotValid = (pos: string) =>
+      (ownKingInCheck && !ChessState.allowedPositions.has(pos)) ||
+      (interPiece && !interPiece.has(pos));
+
     this.moves!.forEach((pos) => {
       const info = ChessState.boardState[pos]!;
 
       if (!info.pieceName) {
-        if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) return;
+        if (moveIsNotValid(pos)) return;
 
         this.validMoves!.move.push(pos);
         this.hasValidMove = true;
@@ -76,7 +82,7 @@ export default class Knight extends Piece<PieceMoves> {
       }
 
       if (info.pieceColor === Chess.getOppPieceColor()) {
-        if (ownKingInCheck && !ChessState.allowedPositions.has(pos)) return;
+        if (moveIsNotValid(pos)) return;
 
         this.validMoves!.capture.push(pos);
         this.hasValidMove = true;

@@ -44,6 +44,12 @@ export default class Rook extends Piece<PieceMoves> {
       : ChessState.kingInCheck === ChessState.turn;
     if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
 
+    const interPiece = ChessState.interrogatedPiecesTable[this.position];
+
+    const moveIsNotValid = (pos: string) =>
+      (ownKingInCheck && !ChessState.allowedPositions.has(pos)) ||
+      (interPiece && !interPiece.has(pos));
+
     for (const moveArr of this.moves!) {
       for (const move of moveArr) {
         if (move === this.ignoreKingPos) continue;
@@ -53,15 +59,14 @@ export default class Rook extends Piece<PieceMoves> {
         if (piece.pieceColor === ChessState.turn) break;
 
         if (piece.pieceColor === Chess.getOppPieceColor()) {
-          if (ownKingInCheck && !ChessState.allowedPositions.has(move)) break;
+          if (moveIsNotValid(move)) break;
           this.validMoves.capture.push(move);
           this.hasValidMove = true;
           break;
         }
 
         if (!piece.pieceName) {
-          if (ownKingInCheck && !ChessState.allowedPositions.has(move))
-            continue;
+          if (moveIsNotValid(move)) continue;
           this.validMoves.move.push(move);
           this.hasValidMove = true;
           continue;

@@ -18,13 +18,13 @@ export function assert(condition: any) {
 export function match<T extends string | number | symbol, U>(
   value: Partial<T>,
   cases: Record<T, () => U>,
-  def?: U,
+  def?: () => U,
 ): U {
   for (const pattern in cases) {
     if (pattern === value) return cases[pattern]();
   }
 
-  if (def !== undefined) return def;
+  if (def !== undefined) return def();
   throw new Error(`Could not find any match for value ${String(value)}`);
 }
 

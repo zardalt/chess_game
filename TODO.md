@@ -16,6 +16,7 @@
 ## Pawns
 
 - ~~Implement pawn promotion logic~~
+- Prevent pawns from carrying out an enpassant when doing so puts the king in check.
 
 ## King
 
