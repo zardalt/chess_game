@@ -10,8 +10,8 @@
   - ~~Queen~~
   - ~~King~~
 
-- If the king is in check, make it impossible for the pieces to move unless they are defending the king.
-- If a piece moving to a certain position places the king in check, prevent it from moving there.
+- ~~If the king is in check, make it impossible for the pieces to move unless they are defending the king.~~
+- ~~If a piece moving to a certain position places the king in check, prevent it from moving there.~~
 
 ## Pawns
 
@@ -21,7 +21,57 @@
 ## King
 
 - ~~Implement castling~~
-- Detect checking and checkmating
-- Make the king unable to put himself in a position where he would be in check
-- If king is in check, let him not be able to move to positions where he will still be in check.
+- ~~Detect checking and checkmating~~
+- ~~Make the king unable to put himself in a position where he would be in check~~
+- ~~If king is in check, let him not be able to move to positions where he will still be in check.~~
 - Make sure the castling behavior adheres to the official rules of castling
+
+## Dialogs
+
+- Show the user a dialog when it is a checkmate
+- Show the user a dialog when it is a stalemate
+- Allow users to modify settings before a game starts.
+
+## Moves
+
+- Implement undo and redo
+
+## Rules
+
+- Implement the threefold repetition
+- Add time
+- Be able to detect
+  - Dead positions
+  - Threefold repetitions
+  - fivefold repetitions
+  - fifty-move rule
+  - seventy-five move rule
+
+## Customization
+
+- Make the user able to change the board colors
+- Make the user able to select who will start
+- Make the user able to select:
+  - The animation duration (none, slow, normal, fast)
+  - Whether the board rotates after a move or not
+  - Whether to allow undo and redo before a game starts
+  - Make the user able to select if there should be time and how long it should be if so.
+  - Whether threefold repetitions and fifty moves without a capture will lead to an automatic draw.
+
+## Board
+
+- Fix the file notation on the board
+- Make the board capable of rotating based on the move
+- Allow users to save a game and load the game up when they visit the site again
+- Sync a chess engine so users can play against computers
+
+## Code
+
+- Make the codebase cleaner and make operations more efficient
+- Document every function and make a function do one thing
+- Create an API other users can use
+
+## Not near Future Tasks
+
+- Implement handicaps
+- Implement other chess variants
