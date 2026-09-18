@@ -16,7 +16,7 @@
 ## Pawns
 
 - ~~Implement pawn promotion logic~~
-- Prevent pawns from carrying out an enpassant when doing so puts the king in check.
+- ~~Prevent pawns from carrying out an enpassant when doing so puts the king in check.~~
 
 ## King
 
@@ -70,6 +70,7 @@
 - Make the codebase cleaner and make operations more efficient
 - Document every function and make a function do one thing
 - Create an API other users can use
+- Add a README.md
 
 ## Not near Future Tasks
 

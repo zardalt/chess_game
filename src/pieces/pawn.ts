@@ -5,10 +5,12 @@ import { assert, match } from "../utils.js";
 import Piece from "./pieces.js";
 
 export default class Pawn extends Piece<PawnMoves> {
-  name: PieceType = "pawn";
+  readonly name: PieceType = "pawn";
   captureMoves: string[] = [];
   moves: string[] | null = null;
   ignoreKingPos;
+
+  static readonly noEnPassant = "nep";
 
   constructor(
     position: string,
@@ -133,7 +135,7 @@ export default class Pawn extends Piece<PawnMoves> {
 
     const moveIsNotValid = (pos: string) =>
       (ownKingInCheck && !ChessState.allowedPositions.has(pos)) ||
-      (interPiece && !interPiece.has(pos));
+      (interPiece && !interPiece.has(Pawn.noEnPassant) && !interPiece.has(pos));
 
     this.captureMoves.forEach((pos) => {
       // Check for capturing first before enpassant
@@ -165,7 +167,11 @@ export default class Pawn extends Piece<PawnMoves> {
             (ChessState.boardState[enPassantPos]!.pieceState as PawnState)
               .enPassantLiable
           ) {
-            if (moveIsNotValid(pos)) return;
+            if (
+              (ownKingInCheck && !ChessState.allowedPositions.has(pos)) ||
+              (interPiece && interPiece.has(Pawn.noEnPassant))
+            )
+              return;
             this.validMoves!.capture.enPassant = [pos, enPassantPos];
             this.hasValidMove = true;
           }
@@ -209,6 +215,61 @@ export default class Pawn extends Piece<PawnMoves> {
         signal: this.signal!,
       },
     );
+  }
+
+  static isEnPassantValid(pos: string, own: boolean): boolean {
+    // For an enpassant to be valid two criterions must be
+    // satisfied:
+
+    // 1. The pieces involved must be on the cell with a file
+    // number of 4 is it is white and 5 if it is black.
+    if (
+      match(ChessState.turn, {
+        white: () => "4",
+        black: () => "5",
+      }) !== pos[1]
+    )
+      return false;
+
+    // 2. The pawns involved in the enpassant must be right
+    // beside each other
+
+    let left: string | undefined = undefined,
+      right: string | undefined = undefined;
+
+    try {
+      left = Chess.offsetPosition(pos, [1, 0]);
+    } catch {}
+
+    try {
+      right = Chess.offsetPosition(pos, [-1, 0]);
+    } catch {}
+
+    const posRankIndex = Chess.rankNotation.indexOf(pos[0]!);
+
+    // Confirms there is a pawn of the opposite color
+    // beside it
+    const validate = (side: string | undefined): boolean => {
+      if (!side) return false;
+
+      if (Math.abs(posRankIndex - Chess.rankNotation.indexOf(side[0]!)) !== 1)
+        return false;
+
+      const state = ChessState.boardState[side]!;
+
+      if (
+        state.pieceName !== "pawn" ||
+        state.pieceColor !== (own ? Chess.getOppPieceColor() : ChessState.turn)
+      )
+        return false;
+
+      return own
+        ? !!(state.pieceState as PawnState).enPassantLiable
+        : !!(ChessState.boardState[pos]!.pieceState as PawnState)
+            .enPassantLiable;
+    };
+
+    return validate(left) || validate(right);
   }
 
   pieceCallback(to: string) {

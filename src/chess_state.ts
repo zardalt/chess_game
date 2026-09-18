@@ -668,17 +668,7 @@ export default class ChessState {
     this.setInterrogatedPieces();
     this.detectCheckAndStaleMate();
 
-    console.log(this.interrogatedPiecesTable);
-
     if (this.isCheckMate || this.isStalemate) this.removeEvents();
-
-    console.log(
-      "is checkmate:",
-      this.isCheckMate,
-      "\n",
-      "is stalemate:",
-      this.isStalemate,
-    );
   }
 
   // Pieces that whose moves are bounded
@@ -696,6 +686,12 @@ export default class ChessState {
 
     for (const posArr of queen.moves!) {
       let pieceUnderInterrogation: string | null = null;
+      let noEnPassant = false;
+
+      const getInterrogatedPath = (pos: string) =>
+        noEnPassant
+          ? [...this.calculateAllowedPositions(pos, kingPos), Pawn.noEnPassant]
+          : this.calculateAllowedPositions(pos, kingPos);
 
       for (const pos of posArr) {
         const piece = this.boardState[pos]!;
@@ -708,18 +704,25 @@ export default class ChessState {
           continue;
         }
 
-        if (!pieceUnderInterrogation) break;
+        if (!pieceUnderInterrogation) {
+          if (piece!.pieceName !== "pawn") break;
+          if (!Pawn.isEnPassantValid(pos, false)) break;
+
+          noEnPassant = true;
+          continue;
+        }
 
         switch (piece!.pieceName) {
+          // Kings and knights are no threat
           case "pawn":
-          case "knight":
-          case "king":
-            // Pawns, kings and knights
-            // are no threat
+            if (Pawn.isEnPassantValid(pos, false)) {
+              noEnPassant = true;
+              continue;
+            }
             break;
           case "queen":
             this.interrogatedPiecesTable[pieceUnderInterrogation!] = new Set(
-              this.calculateAllowedPositions(pos, kingPos),
+              getInterrogatedPath(pos),
             );
             break;
           case "bishop":
@@ -736,18 +739,19 @@ export default class ChessState {
             ) {
               if (piece!.pieceName === "bishop")
                 this.interrogatedPiecesTable[pieceUnderInterrogation!] =
-                  new Set(this.calculateAllowedPositions(pos, kingPos));
+                  new Set(getInterrogatedPath(pos));
 
               break;
             }
             if (piece!.pieceName === "rook")
               this.interrogatedPiecesTable[pieceUnderInterrogation!] = new Set(
-                this.calculateAllowedPositions(pos, kingPos),
+                getInterrogatedPath(pos),
               );
         }
 
         break;
       }
     }
+    console.log(this.interrogatedPiecesTable);
   }
 }
