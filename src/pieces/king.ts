@@ -83,69 +83,56 @@ export default class King extends Piece<KingMoves> {
     if (this.ignoreKingPos) return;
     // Validate castle
 
-    if (ChessState.boardState[this.position]!.pieceState?.hasMoved) return;
+    // For castling to be valid:
+    // the king must not have previously moved
+    // the king must not be in check
+    // The king must not pass through or land on
+    //  a square that is attacked by the enemy
 
-    switch (ChessState.turn) {
-      case "black":
-        // Queenside
-        const queenSideRook = ChessState.boardState["a1"]!;
-        if (
-          queenSideRook.pieceName === "rook" &&
-          !queenSideRook.pieceState?.hasMoved
-        ) {
-          if (
-            !["b1", "c1", "d1"]
-              .map((pos) => !!ChessState.boardState[pos]?.pieceName)
-              .some((exists) => exists)
-          ) {
-            this.validMoves.castle.push(["c1", "a1", "d1"]);
-          }
-        }
-        // Kingside
-        const kingSideRook = ChessState.boardState["h1"]!;
-        if (
-          kingSideRook.pieceName === "rook" &&
-          !kingSideRook.pieceState?.hasMoved
-        ) {
-          if (
-            !["f1", "g1"]
-              .map((pos) => !!ChessState.boardState[pos]?.pieceName)
-              .some((exists) => exists)
-          ) {
-            this.validMoves.castle.push(["g1", "h1", "f1"]);
-          }
-        }
-        break;
-      case "white":
-        // Queenside
-        const queenSideRook2 = ChessState.boardState["a8"]!;
-        if (
-          queenSideRook2.pieceName === "rook" &&
-          !queenSideRook2.pieceState?.hasMoved
-        ) {
-          if (
-            !["b8", "c8", "d8"]
-              .map((pos) => !!ChessState.boardState[pos]?.pieceName)
-              .some((exists) => exists)
-          ) {
-            this.validMoves.castle.push(["c8", "a8", "d8"]);
-          }
-        }
-        // Kingside
-        const kingSideRook2 = ChessState.boardState["h8"]!;
-        if (
-          kingSideRook2.pieceName === "rook" &&
-          !kingSideRook2.pieceState?.hasMoved
-        ) {
-          if (
-            !["f8", "g8"]
-              .map((pos) => !!ChessState.boardState[pos]?.pieceName)
-              .some((exists) => exists)
-          ) {
-            this.validMoves.castle.push(["g8", "h8", "f8"]);
-          }
-        }
-    }
+    if (
+      ChessState.boardState[this.position]!.pieceState?.hasMoved ||
+      ChessState.kingInCheck === ChessState.turn
+    )
+      return;
+
+    // [rookPos, squaresThatShouldBeEmpty, [kingsNewPos, rooksCurrPos, rooksNewPos]]
+    type CastleInfo = [string, string[], [string, string, string]];
+    const queenSideRook: CastleInfo = match(ChessState.turn, {
+        black: () => ["a1", ["b1", "c1", "d1"], ["c1", "a1", "d1"]],
+        white: () => ["a8", ["b8", "c8", "d8"], ["c8", "a8", "d8"]],
+      }),
+      kingSideRook: CastleInfo = match(ChessState.turn, {
+        black: () => ["h1", ["f1", "g1"], ["g1", "h1", "f1"]],
+        white: () => ["h8", ["f8", "g8"], ["g8", "h8", "f8"]],
+      });
+
+    const setCastle = (castleInfo: CastleInfo) => {
+      const sideRook = ChessState.boardState[castleInfo[0]]!;
+      if (sideRook.pieceName !== "rook" || sideRook?.pieceState?.hasMoved)
+        return;
+
+      if (
+        castleInfo[1]
+          .map((pos) => !!ChessState.boardState[pos]?.pieceName)
+          .some((exists) => exists)
+      )
+        return;
+
+      // The kingsNewPos and the RooksNewPos must not be under attack
+      // These positions are where the king passes through and where
+      // he lands at
+      if (
+        [castleInfo[2][0], castleInfo[2][2]].some(
+          (pos) => !this.validatePossibleKingMove(pos),
+        )
+      )
+        return;
+
+      this.validMoves?.castle.push(castleInfo[2]);
+    };
+
+    setCastle(queenSideRook);
+    setCastle(kingSideRook);
   }
 
   validatePossibleKingMove(pos: string): boolean {

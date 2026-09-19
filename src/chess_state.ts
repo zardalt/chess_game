@@ -752,6 +752,5 @@ export default class ChessState {
         break;
       }
     }
-    console.log(this.interrogatedPiecesTable);
   }
 }

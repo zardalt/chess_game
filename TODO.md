@@ -24,7 +24,7 @@
 - ~~Detect checking and checkmating~~
 - ~~Make the king unable to put himself in a position where he would be in check~~
 - ~~If king is in check, let him not be able to move to positions where he will still be in check.~~
-- Make sure the castling behavior adheres to the official rules of castling
+- ~~Make sure the castling behavior adheres to the official rules of castling~~
 
 ## Dialogs
 
@@ -64,6 +64,7 @@
 - Make the board capable of rotating based on the move
 - Allow users to save a game and load the game up when they visit the site again
 - Sync a chess engine so users can play against computers
+- Add sounds for each operation.
 
 ## Code
 
