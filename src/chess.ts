@@ -1,12 +1,13 @@
 import Board from "./board.js";
 import ChessState from "./chess_state.js";
+import { initializeDialogEvents } from "./dialog.js";
 import Bishop from "./pieces/bishop.js";
 import King from "./pieces/king.js";
 import Knight from "./pieces/knight.js";
 import Pawn from "./pieces/pawn.js";
 import Queen from "./pieces/queen.js";
 import Rook from "./pieces/rook.js";
-import { assert } from "./utils.js";
+import { assert, $id } from "./utils.js";
 
 export type PieceImgs = `${PieceType}-${MinifiedPieceColor}`;
 
@@ -14,6 +15,15 @@ type Chess = {
   rankNotation: "abcdefgh";
   fileNotation: "12345678";
   pawnPromotionPopover: HTMLDivElement;
+  gameResultDialog: {
+    dialog: HTMLDialogElement;
+    blackKingImg: HTMLImageElement;
+    whiteKingImg: HTMLImageElement;
+    result: HTMLParagraphElement;
+    resultInfo: HTMLParagraphElement;
+    newGameBtn: HTMLButtonElement;
+    closeDialogBtn: HTMLButtonElement;
+  };
   convertNumericPosToAlpha(n: number): string;
   convertAlphaToNumericPos(pos: string): number;
   piecesImgs: Record<string, PieceImgs>;
@@ -27,9 +37,16 @@ type Chess = {
 const Chess: Chess = {
   rankNotation: "abcdefgh",
   fileNotation: "12345678",
-  pawnPromotionPopover: document.getElementById(
-    "pawnPromotion",
-  ) as HTMLDivElement,
+  pawnPromotionPopover: $id("pawnPromotion") as HTMLDivElement,
+  gameResultDialog: {
+    dialog: $id("resultDialog") as HTMLDialogElement,
+    blackKingImg: $id("blackKingImg") as HTMLImageElement,
+    whiteKingImg: $id("whiteKingImg") as HTMLImageElement,
+    result: $id("result") as HTMLParagraphElement,
+    resultInfo: $id("resultInfo") as HTMLParagraphElement,
+    newGameBtn: $id("resultNewGame") as HTMLButtonElement,
+    closeDialogBtn: $id("closeDialog") as HTMLButtonElement,
+  },
   convertNumericPosToAlpha(n) {
     const rank = this.rankNotation[n % 8]!;
     const file = this.fileNotation[Math.floor(n / 8)];
@@ -156,6 +173,8 @@ function initChess() {
 
   if (!(playArea instanceof HTMLDivElement)) return;
   new Board(playArea);
+
+  initializeDialogEvents();
 }
 
 initChess();

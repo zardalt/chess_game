@@ -90,3 +90,11 @@ export function flattenObject(obj: object): string[] {
 
   return flattened;
 }
+
+export const $id = (element: string) => document.getElementById(element);
+
+export function capitalizeFirstLetter(s: string): string {
+  assert(s.length);
+
+  return s[0]!.toUpperCase() + s.substring(1);
+}

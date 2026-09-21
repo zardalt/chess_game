@@ -28,8 +28,8 @@
 
 ## Dialogs
 
-- Show the user a dialog when it is a checkmate
-- Show the user a dialog when it is a stalemate
+- ~~Show the user a dialog when it is a checkmate~~
+- ~~Show the user a dialog when it is a stalemate~~
 - Allow users to modify settings before a game starts.
 
 ## Moves

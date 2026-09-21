@@ -8,7 +8,7 @@ import Chess, {
   PawnMoves,
   PieceMoves,
 } from "./chess.js";
-import { getPawnPromotion } from "./dialog.js";
+import { declareResult, getPawnPromotion } from "./dialog.js";
 import Bishop from "./pieces/bishop.js";
 import King from "./pieces/king.js";
 import Knight from "./pieces/knight.js";
@@ -668,7 +668,23 @@ export default class ChessState {
     this.setInterrogatedPieces();
     this.detectCheckAndStaleMate();
 
-    if (this.isCheckMate || this.isStalemate) this.removeEvents();
+    if (this.isCheckMate || this.isStalemate) {
+      this.removeEvents();
+      this.detectResult();
+    }
+  }
+
+  static detectResult() {
+    if (this.isCheckMate) {
+      declareResult({
+        winner: Chess.getOppPieceColor(),
+        reason: "by checkmate",
+      });
+    } else if (this.isStalemate) {
+      declareResult({
+        reason: "by stalemate",
+      });
+    }
   }
 
   // Pieces that whose moves are bounded
