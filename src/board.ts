@@ -10,6 +10,7 @@ import ChessState from "./chess_state.js";
 import { isMultipleOf, match } from "./utils.js";
 
 export default class Board {
+  static playArea: HTMLDivElement;
   board: HTMLDivElement;
 
   colorOne = "#ffffff";
@@ -58,8 +59,41 @@ export default class Board {
   }
 
   setupBoard() {
+    this.createComponents();
     this.placePieces();
     ChessState.addEvents();
+  }
+
+  createComponents() {
+    const rank1 = document.createElement("p");
+    rank1.id = "whiteAlphabets";
+    const rank2 = document.createElement("p");
+    rank2.id = "blackAlphabets";
+    const file1 = document.createElement("p");
+    file1.id = "leftNumbers";
+    const file2 = document.createElement("p");
+    file2.id = "rightNumbers";
+    const playArea = document.createElement("div");
+    playArea.id = "playArea";
+
+    Chess.rankNotation.split("").forEach((rank) => {
+      const span = document.createElement("span");
+      span.textContent = rank;
+
+      rank1.appendChild(span);
+      rank2.appendChild(span.cloneNode(true));
+    });
+
+    Chess.fileNotation.split("").forEach((file) => {
+      const span = document.createElement("span");
+      span.textContent = file;
+
+      file1.appendChild(span);
+      file2.appendChild(span.cloneNode(true));
+    });
+
+    this.board.append(rank1, rank2, file1, file2, playArea);
+    Board.playArea = playArea;
   }
 
   placePieces() {
@@ -126,7 +160,7 @@ export default class Board {
         cell.disabled = true;
 
         cell.appendChild(cellPiece);
-        this.board.appendChild(cell);
+        Board.playArea.appendChild(cell);
 
         ChessState.boardState[cellId] = pieceInfo;
 

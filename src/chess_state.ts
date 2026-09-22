@@ -1,4 +1,5 @@
 import ChessAnimation, { AnimationType } from "./animation.js";
+import Board from "./board.js";
 import Chess, {
   PieceInfo,
   PieceColor,
@@ -73,6 +74,7 @@ type ChessState = {
   switchTurn: () => void;
   detectResult: () => void;
   setInterrogatedPieces: () => void;
+  rotateBoard: () => void;
 };
 
 const ChessState: ChessState = {
@@ -701,6 +703,7 @@ const ChessState: ChessState = {
 
   switchTurn() {
     this.removeEvents();
+    this.rotateBoard();
     this.turn = this.turn === "white" ? "black" : "white";
     this.addEvents();
     this.setInterrogatedPieces();
@@ -806,6 +809,11 @@ const ChessState: ChessState = {
         break;
       }
     }
+  },
+
+  rotateBoard() {
+    Board.playArea.classList.toggle("rotate");
+    this.pieceFacingDown = Chess.getOppPieceColor();
   },
 };
 

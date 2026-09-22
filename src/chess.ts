@@ -169,10 +169,10 @@ export type PieceInfo = {
 };
 
 function initChess() {
-  const playArea = document.getElementById("playArea");
+  const board = document.getElementById("board");
 
-  if (!(playArea instanceof HTMLDivElement)) return;
-  new Board(playArea);
+  if (!(board instanceof HTMLDivElement)) return;
+  new Board(board);
 
   initializeDialogEvents();
 }

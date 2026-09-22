@@ -37,6 +37,8 @@
   --capture: purple;
   --promote: #90b800;
   --check: #df301c;
+
+  --rotate-transition: rotate 500ms ease-in-out;
 }
 
 body {
@@ -62,6 +64,7 @@ button {
   max-width: 500px;
   background-color: var(--primary);
   position: relative;
+  transition: var(--rotate-transition);
 }
 
 #board > p {
@@ -71,11 +74,23 @@ button {
   justify-content: space-around;
 }
 
+#board:has(.rotate) {
+  &,
+  #whiteAlphabets,
+  #blackAlphabets,
+  #rightNumbers,
+  #leftNumbers,
+  #playArea > button > img {
+    rotate: z 180deg;
+  }
+}
+
 #whiteAlphabets,
 #blackAlphabets {
   left: 0;
   right: 0;
   padding-inline: var(--playarea-offset);
+  transition: var(--rotate-transition);
 }
 
 #whiteAlphabets {
@@ -92,6 +107,7 @@ button {
   bottom: 0;
   flex-direction: column-reverse;
   padding-block: var(--playarea-offset);
+  transition: var(--rotate-transition);
 }
 
 #leftNumbers {
@@ -117,6 +133,7 @@ button {
 
     & > img {
       width: 85%;
+      transition: var(--rotate-transition);
     }
   }
 }
