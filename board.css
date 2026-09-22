@@ -90,7 +90,7 @@ button {
 #rightNumbers {
   top: 0;
   bottom: 0;
-  flex-direction: column;
+  flex-direction: column-reverse;
   padding-block: var(--playarea-offset);
 }
 

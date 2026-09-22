@@ -31,11 +31,11 @@ export default class Pawn extends Piece<PawnMoves> {
   canPromote(pos: string): boolean {
     switch (ChessState.turn) {
       case "black":
-        if (pos[1] === "8") {
+        if (pos[1] === "1") {
           return true;
         }
       case "white":
-        if (pos[1] === "1") {
+        if (pos[1] === "8") {
           return true;
         }
     }
@@ -57,14 +57,10 @@ export default class Pawn extends Piece<PawnMoves> {
     this.moves = [];
 
     this.moves.push(
-      ...match(
-        ChessState.turn,
-        {
-          white: () => [Chess.offsetPosition(this.position, [0, -1])],
-          black: () => [Chess.offsetPosition(this.position, [0, 1])],
-        },
-        () => [],
-      ),
+      ...match(ChessState.turn, {
+        white: () => [Chess.offsetPosition(this.position, [0, 1])],
+        black: () => [Chess.offsetPosition(this.position, [0, -1])],
+      }),
     );
 
     const pawnHasMoved = this.ignoreKingPos
@@ -73,14 +69,10 @@ export default class Pawn extends Piece<PawnMoves> {
     if (!pawnHasMoved) {
       try {
         this.moves.push(
-          ...match(
-            ChessState.turn,
-            {
-              white: () => [Chess.offsetPosition(this.position, [0, -2])],
-              black: () => [Chess.offsetPosition(this.position, [0, 2])],
-            },
-            () => [],
-          ),
+          ...match(ChessState.turn, {
+            white: () => [Chess.offsetPosition(this.position, [0, 2])],
+            black: () => [Chess.offsetPosition(this.position, [0, -2])],
+          }),
         );
       } catch {}
     }
@@ -89,8 +81,8 @@ export default class Pawn extends Piece<PawnMoves> {
     try {
       this.captureMoves.push(
         match(ChessState.turn, {
-          white: () => Chess.offsetPosition(this.position, [-1, -1]),
-          black: () => Chess.offsetPosition(this.position, [1, 1]),
+          white: () => Chess.offsetPosition(this.position, [-1, 1]),
+          black: () => Chess.offsetPosition(this.position, [1, -1]),
         }),
       );
     } catch {}
@@ -99,8 +91,8 @@ export default class Pawn extends Piece<PawnMoves> {
     try {
       this.captureMoves.push(
         match(ChessState.turn, {
-          white: () => Chess.offsetPosition(this.position, [1, -1]),
-          black: () => Chess.offsetPosition(this.position, [-1, 1]),
+          white: () => Chess.offsetPosition(this.position, [1, 1]),
+          black: () => Chess.offsetPosition(this.position, [-1, -1]),
         }),
       );
     } catch {}
@@ -159,8 +151,8 @@ export default class Pawn extends Piece<PawnMoves> {
         if (this.validMoves?.capture.enPassant || this.ignoreKingPos) return;
         try {
           const enPassantPos = match(ChessState.turn, {
-            white: () => Chess.offsetPosition(pos, [0, 1]),
-            black: () => Chess.offsetPosition(pos, [0, -1]),
+            white: () => Chess.offsetPosition(pos, [0, -1]),
+            black: () => Chess.offsetPosition(pos, [0, 1]),
           });
 
           if (
@@ -222,11 +214,11 @@ export default class Pawn extends Piece<PawnMoves> {
     // satisfied:
 
     // 1. The pieces involved must be on the cell with a file
-    // number of 4 is it is white and 5 if it is black.
+    // number of 5 is it is white and 4 if it is black.
     if (
       match(ChessState.turn, {
-        white: () => "4",
-        black: () => "5",
+        white: () => "5",
+        black: () => "4",
       }) !== pos[1]
     )
       return false;

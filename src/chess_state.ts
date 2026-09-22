@@ -22,36 +22,90 @@ type CaptureOptions = {
   targetPos?: string;
 };
 
-export default class ChessState {
-  static boardState: Record<string, PieceInfo> = {};
-  static whitePiecesPos: Set<string> = new Set();
-  static blackPiecesPos: Set<string> = new Set();
-  static turn: PieceColor = "white";
-  static pieceController: AbortController;
-  static hintController: AbortController;
-  static pieceFacingDown: PieceColor = "white";
-  static hints: string[] = [];
-  static currentHintPos: string | null;
-  static currentPromotionPopover: HTMLButtonElement[] = [];
-  static pawnPromotionPopoverAnchor: HTMLButtonElement | null = null;
-  static whiteKingPos = "e8";
-  static blackKingPos = "e1";
-  static kingInCheck: PieceColor | null = null;
-  static allowedPositions = new Set<string>();
-  static pieceClass: Record<PieceType, TypeofPieces> = {
+type ChessState = {
+  boardState: Record<string, PieceInfo>;
+  whitePiecesPos: Set<string>;
+  blackPiecesPos: Set<string>;
+  turn: PieceColor;
+  pieceController: AbortController;
+  hintController: AbortController;
+  pieceFacingDown: PieceColor;
+  hints: string[];
+  currentHintPos: string | null;
+  currentPromotionPopover: HTMLButtonElement[];
+  pawnPromotionPopoverAnchor: HTMLButtonElement | null;
+  whiteKingPos: string;
+  blackKingPos: string;
+  kingInCheck: PieceColor | null;
+  allowedPositions: Set<string>;
+  pieceClass: Record<PieceType, TypeofPieces>;
+  isCheckMate: boolean;
+  isStalemate: boolean;
+  interrogatedPiecesTable: Record<string, Set<string>>;
+  addEvents: () => void;
+  removeEvents: () => void;
+  showHints: (pos: string) => void;
+  hideHints: () => void;
+  movePiece: (from: string, to: string) => Promise<void>;
+  capturePiece: (from: string, captureOptions: CaptureOptions) => Promise<void>;
+  promotePawn: (
+    operationType: "move" | "capture",
+    fromPos: string,
+    toPos: string,
+  ) => Promise<void>;
+  castleKing: (
+    kingCurrentPos: string,
+    kingNewPos: string,
+    rookCurrentPos: string,
+    rookNewPos: string,
+  ) => Promise<void>;
+  postMove: (fromInfo: PieceInfo, toInfo: PieceInfo) => void;
+  detectCheck: () => void;
+  markKingAsChecked: () => void;
+  calculateAllowedPositions(pos: string, destination: string): string[];
+  detectCheckAndStaleMate: () => void;
+  postOperation: () => void;
+  updateState: (
+    operationType: AnimationType,
+    fromState?: PieceInfo,
+    toState?: PieceInfo,
+  ) => void;
+  switchTurn: () => void;
+  detectResult: () => void;
+  setInterrogatedPieces: () => void;
+};
+
+const ChessState: ChessState = {
+  boardState: {},
+  whitePiecesPos: new Set(),
+  blackPiecesPos: new Set(),
+  turn: "white",
+  pieceController: new AbortController(),
+  hintController: new AbortController(),
+  pieceFacingDown: "white",
+  hints: [],
+  currentHintPos: null,
+  currentPromotionPopover: [],
+  pawnPromotionPopoverAnchor: null,
+  whiteKingPos: "e1",
+  blackKingPos: "e8",
+  kingInCheck: null,
+  allowedPositions: new Set<string>(),
+  pieceClass: {
     pawn: Pawn,
     rook: Rook,
     knight: Knight,
     bishop: Bishop,
     queen: Queen,
     king: King,
-  };
-  static isCheckMate = false;
-  static isStalemate = false;
-  static interrogatedPiecesTable: Record<string, Set<string>> = {};
+  },
+  isCheckMate: false,
+  isStalemate: false,
+  interrogatedPiecesTable: {},
 
-  static addEvents() {
+  addEvents() {
     this.pieceController = new AbortController();
+
     match(this.turn, {
       white: () => this.whitePiecesPos,
       black: () => this.blackPiecesPos,
@@ -68,9 +122,9 @@ export default class ChessState {
       this.boardState[pos]!.piece = pieceClass;
       pieceClass.addEventListeners();
     });
-  }
+  },
 
-  static removeEvents() {
+  removeEvents() {
     match(this.turn, {
       white: () => this.whitePiecesPos,
       black: () => this.blackPiecesPos,
@@ -80,9 +134,9 @@ export default class ChessState {
       piece.element.disabled = true;
     });
     this.pieceController.abort();
-  }
+  },
 
-  static showHints(pos: string) {
+  showHints(pos) {
     if (ChessAnimation.isAnimating) return;
 
     this.hideHints();
@@ -268,9 +322,9 @@ export default class ChessState {
         },
       );
     }
-  }
+  },
 
-  static hideHints() {
+  hideHints() {
     this.currentHintPos = null;
 
     if (this.hints.length === 0) return;
@@ -290,9 +344,9 @@ export default class ChessState {
       element.classList.remove("hint", "move", "capture", "promote");
     });
     this.hints = [];
-  }
+  },
 
-  static async movePiece(from: string, to: string) {
+  async movePiece(from, to) {
     this.hideHints();
 
     const fromState = ChessState.boardState[from]!;
@@ -321,9 +375,9 @@ export default class ChessState {
     })
       .add(to)
       .delete(from);
-  }
+  },
 
-  static async capturePiece(from: string, captureOptions: CaptureOptions) {
+  async capturePiece(from, captureOptions) {
     this.hideHints();
 
     const fromState = ChessState.boardState[from]!;
@@ -388,13 +442,9 @@ export default class ChessState {
       piecePositions[startInd++ % 2]!.add(captureOptions.toPos).delete(from);
       piecePositions[startInd % 2]!.delete(captureOptions.toPos);
     }
-  }
+  },
 
-  static async promotePawn(
-    operationType: "move" | "capture",
-    fromPos: string,
-    toPos: string,
-  ) {
+  async promotePawn(operationType, fromPos, toPos) {
     const promoteTo = await getPawnPromotion();
 
     switch (operationType) {
@@ -422,14 +472,9 @@ export default class ChessState {
     } else {
       delete pieceInfo.pieceState;
     }
-  }
+  },
 
-  static async castleKing(
-    kingCurrentPos: string,
-    kingNewPos: string,
-    rookCurrentPos: string,
-    rookNewPos: string,
-  ) {
+  async castleKing(kingCurrentPos, kingNewPos, rookCurrentPos, rookNewPos) {
     this.hideHints();
 
     await new ChessAnimation(
@@ -465,9 +510,9 @@ export default class ChessState {
 
     piecePosSet.add(kingNewPos).add(rookNewPos).delete(kingCurrentPos);
     piecePosSet.delete(rookCurrentPos);
-  }
+  },
 
-  static postMove(fromInfo: PieceInfo, toInfo: PieceInfo) {
+  postMove(fromInfo, toInfo) {
     const fromImg = fromInfo.element.querySelector("img")!;
     const toImg = toInfo.element.querySelector("img")!;
 
@@ -481,9 +526,9 @@ export default class ChessState {
     toInfo.element!.appendChild(fromImg.cloneNode());
     fromImg.remove();
     fromInfo.element!.appendChild(emptyImage.cloneNode());
-  }
+  },
 
-  static detectCheck() {
+  detectCheck() {
     // Create new piece classes for each class
     // calculate the valid moves and if the king
     // is in, he is in check. Calculate the path and
@@ -546,21 +591,18 @@ export default class ChessState {
     }
 
     this.markKingAsChecked();
-  }
+  },
 
-  static markKingAsChecked() {
+  markKingAsChecked() {
     if (!this.kingInCheck) return;
 
     this.boardState[Chess.getOppKingPos()]!.element.classList.add(
       "hint",
       "check",
     );
-  }
+  },
 
-  static calculateAllowedPositions(
-    [ltr, ind]: string,
-    destination: string,
-  ): string[] {
+  calculateAllowedPositions([ltr, ind], destination): string[] {
     const allowedPositions = [ltr! + ind!];
 
     // If letter and number is different, then it's diagonal
@@ -601,9 +643,9 @@ export default class ChessState {
     }
 
     return allowedPositions;
-  }
+  },
 
-  static detectCheckAndStaleMate() {
+  detectCheckAndStaleMate() {
     for (const pos of match(ChessState.turn, {
       white: () => this.whitePiecesPos,
       black: () => this.blackPiecesPos,
@@ -621,19 +663,15 @@ export default class ChessState {
     } else {
       this.isStalemate = true;
     }
-  }
+  },
 
-  static postOperation() {
+  postOperation() {
     this.detectCheck();
     this.switchTurn();
     ChessAnimation.isAnimating = false;
-  }
+  },
 
-  static updateState(
-    operationType: AnimationType,
-    fromState?: PieceInfo,
-    toState?: PieceInfo,
-  ) {
+  updateState(operationType, fromState, toState) {
     switch (operationType) {
       case "move":
         assert(fromState);
@@ -659,9 +697,9 @@ export default class ChessState {
         delete fromState!.img;
         break;
     }
-  }
+  },
 
-  static switchTurn() {
+  switchTurn() {
     this.removeEvents();
     this.turn = this.turn === "white" ? "black" : "white";
     this.addEvents();
@@ -672,9 +710,9 @@ export default class ChessState {
       this.removeEvents();
       this.detectResult();
     }
-  }
+  },
 
-  static detectResult() {
+  detectResult() {
     if (this.isCheckMate) {
       declareResult({
         winner: Chess.getOppPieceColor(),
@@ -685,14 +723,14 @@ export default class ChessState {
         reason: "by stalemate",
       });
     }
-  }
+  },
 
   // Pieces that whose moves are bounded
   // because moving to a certain position
   // will put the king in check. This is
   // done to satisfy the rule of online chess that
   // is, players can't put their own king in check.
-  static setInterrogatedPieces() {
+  setInterrogatedPieces() {
     this.interrogatedPiecesTable = {};
 
     const kingPos = Chess.getKingPos();
@@ -768,5 +806,7 @@ export default class ChessState {
         break;
       }
     }
-  }
-}
+  },
+};
+
+export default ChessState;

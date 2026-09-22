@@ -60,8 +60,8 @@
 
 ## Board
 
-- Fix the file notation on the board
-- Make the board capable of rotating based on the move
+- ~~Fix the file notation on the board~~
+- Make the board capable of rotating based on the move <!--NEXT-->
 - Allow users to save a game and load the game up when they visit the site again
 - Sync a chess engine so users can play against computers
 - Add sounds for each operation.

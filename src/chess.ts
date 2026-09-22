@@ -49,7 +49,7 @@ const Chess: Chess = {
   },
   convertNumericPosToAlpha(n) {
     const rank = this.rankNotation[n % 8]!;
-    const file = this.fileNotation[Math.floor(n / 8)];
+    const file = this.fileNotation[7 - Math.floor(n / 8)];
 
     assert(rank);
     assert(file);

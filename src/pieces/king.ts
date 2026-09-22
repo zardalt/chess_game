@@ -98,12 +98,12 @@ export default class King extends Piece<KingMoves> {
     // [rookPos, squaresThatShouldBeEmpty, [kingsNewPos, rooksCurrPos, rooksNewPos]]
     type CastleInfo = [string, string[], [string, string, string]];
     const queenSideRook: CastleInfo = match(ChessState.turn, {
-        black: () => ["a1", ["b1", "c1", "d1"], ["c1", "a1", "d1"]],
-        white: () => ["a8", ["b8", "c8", "d8"], ["c8", "a8", "d8"]],
+        white: () => ["a1", ["b1", "c1", "d1"], ["c1", "a1", "d1"]],
+        black: () => ["a8", ["b8", "c8", "d8"], ["c8", "a8", "d8"]],
       }),
       kingSideRook: CastleInfo = match(ChessState.turn, {
-        black: () => ["h1", ["f1", "g1"], ["g1", "h1", "f1"]],
-        white: () => ["h8", ["f8", "g8"], ["g8", "h8", "f8"]],
+        white: () => ["h1", ["f1", "g1"], ["g1", "h1", "f1"]],
+        black: () => ["h8", ["f8", "g8"], ["g8", "h8", "f8"]],
       });
 
     const setCastle = (castleInfo: CastleInfo) => {
