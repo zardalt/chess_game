@@ -169,6 +169,7 @@ export default class King extends Piece<KingMoves> {
     return (
       actAsPiece("rook", ["rook", "queen"]) &&
       actAsPiece("bishop", ["bishop", "queen"]) &&
+      actAsPiece("knight", ["knight"]) &&
       actAsPiece("pawn", ["pawn"]) &&
       actAsPiece("king", ["king"])
     );
