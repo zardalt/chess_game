@@ -1,6 +1,6 @@
 import Chess, { PieceColor, PieceType } from "./chess.js";
 import ChessState from "./chess_state.js";
-import { capitalizeFirstLetter, match } from "./utils.js";
+import { capitalizeFirstLetter, match, playSound } from "./utils.js";
 
 type PromotionPieces = Omit<Omit<PieceType, "pawn">, "king">;
 const promotionPieces: PromotionPieces[] = [
@@ -52,6 +52,8 @@ const drawReason = {
 } as const;
 
 export async function getPawnPromotion(): Promise<PromotionPieces> {
+  playSound("notify");
+
   const cntrl = new AbortController();
 
   Chess.pawnPromotionPopover.addEventListener(
@@ -76,6 +78,7 @@ export async function getPawnPromotion(): Promise<PromotionPieces> {
       child.addEventListener(
         "click",
         () => {
+          playSound("click");
           resolve(promotionPieces[index]);
         },
         { signal: cntrl.signal },
@@ -112,5 +115,29 @@ export function initializeDialogEvents() {
 
   Chess.gameResultDialog.newGameBtn.addEventListener("click", () => {
     alert("Not yet implemented");
+  });
+}
+
+export function notifyPlayer<R extends string>(
+  err: string,
+  errDesc: string,
+  result: R[],
+): Promise<R> {
+  Chess.notificationDialog.errTitle.textContent = err;
+  Chess.notificationDialog.errDesc.textContent = errDesc;
+  Chess.notificationDialog.ctas.innerHTML = "";
+
+  return new Promise((resolve) => {
+    result.forEach((btn) => {
+      const button = document.createElement("button");
+      button.textContent = btn;
+      button.addEventListener("click", () => {
+        resolve(btn);
+      });
+
+      Chess.notificationDialog.ctas.appendChild(button);
+    });
+
+    Chess.notificationDialog.dialog.showModal();
   });
 }

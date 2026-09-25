@@ -1,7 +1,6 @@
-import ChessAnimation from "../animation.js";
 import Chess, { PawnMoves, PawnState, PieceType } from "../chess.js";
 import ChessState from "../chess_state.js";
-import { assert, match } from "../utils.js";
+import { match } from "../utils.js";
 import Piece from "./pieces.js";
 
 export default class Pawn extends Piece<PawnMoves> {
@@ -189,24 +188,6 @@ export default class Pawn extends Piece<PawnMoves> {
       this.validMoves.move.push(pos);
       this.hasValidMove = true;
     }
-  }
-
-  addEventListeners() {
-    assert(this.signal);
-
-    ChessState.boardState[this.position]?.element.addEventListener(
-      "click",
-      () => {
-        if (ChessAnimation.isAnimating) return;
-        this.calculateValidMoves();
-
-        if (ChessState.currentHintPos === this.position) ChessState.hideHints();
-        else ChessState.showHints(this.position);
-      },
-      {
-        signal: this.signal!,
-      },
-    );
   }
 
   static isEnPassantValid(pos: string, own: boolean): boolean {

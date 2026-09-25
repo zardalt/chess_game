@@ -7,7 +7,8 @@ import Chess, {
   PieceColor,
 } from "./chess.js";
 import ChessState from "./chess_state.js";
-import { isMultipleOf, match } from "./utils.js";
+import { notifyPlayer } from "./dialog.js";
+import { isMultipleOf, match, playSound } from "./utils.js";
 
 export default class Board {
   static playArea: HTMLDivElement;
@@ -19,7 +20,7 @@ export default class Board {
   pieceFacingDown: PieceColor = "white";
 
   defaultBoardSetup: Record<number, PieceImgs> = {
-    0: Chess.piecesImgs.BLACK_ROOK!,
+    // 0: Chess.piecesImgs.BLACK_ROOK!,
     1: Chess.piecesImgs.BLACK_KNIGHT!,
     2: Chess.piecesImgs.BLACK_BISHOP!,
     3: Chess.piecesImgs.BLACK_QUEEN!,
@@ -27,7 +28,7 @@ export default class Board {
     5: Chess.piecesImgs.BLACK_BISHOP!,
     6: Chess.piecesImgs.BLACK_KNIGHT!,
     7: Chess.piecesImgs.BLACK_ROOK!,
-    8: Chess.piecesImgs.BLACK_PAWN!,
+    8: Chess.piecesImgs.WHITE_PAWN!,
     9: Chess.piecesImgs.BLACK_PAWN!,
     10: Chess.piecesImgs.BLACK_PAWN!,
     11: Chess.piecesImgs.BLACK_PAWN!,
@@ -35,14 +36,6 @@ export default class Board {
     13: Chess.piecesImgs.BLACK_PAWN!,
     14: Chess.piecesImgs.BLACK_PAWN!,
     15: Chess.piecesImgs.BLACK_PAWN!,
-    56: Chess.piecesImgs.WHITE_ROOK!,
-    63: Chess.piecesImgs.WHITE_ROOK!,
-    57: Chess.piecesImgs.WHITE_KNIGHT!,
-    62: Chess.piecesImgs.WHITE_KNIGHT!,
-    58: Chess.piecesImgs.WHITE_BISHOP!,
-    61: Chess.piecesImgs.WHITE_BISHOP!,
-    59: Chess.piecesImgs.WHITE_QUEEN!,
-    60: Chess.piecesImgs.WHITE_KING!,
     48: Chess.piecesImgs.WHITE_PAWN!,
     49: Chess.piecesImgs.WHITE_PAWN!,
     50: Chess.piecesImgs.WHITE_PAWN!,
@@ -51,6 +44,14 @@ export default class Board {
     53: Chess.piecesImgs.WHITE_PAWN!,
     54: Chess.piecesImgs.WHITE_PAWN!,
     55: Chess.piecesImgs.WHITE_PAWN!,
+    56: Chess.piecesImgs.WHITE_ROOK!,
+    57: Chess.piecesImgs.WHITE_KNIGHT!,
+    58: Chess.piecesImgs.WHITE_BISHOP!,
+    59: Chess.piecesImgs.WHITE_QUEEN!,
+    60: Chess.piecesImgs.WHITE_KING!,
+    61: Chess.piecesImgs.WHITE_BISHOP!,
+    62: Chess.piecesImgs.WHITE_KNIGHT!,
+    63: Chess.piecesImgs.WHITE_ROOK!,
   };
 
   constructor(element: HTMLDivElement) {
@@ -62,6 +63,25 @@ export default class Board {
     this.createComponents();
     this.placePieces();
     ChessState.addEvents();
+    return;
+    playSound("game-start")
+      .then()
+      .catch((err) => {
+        if (err.name !== "NotAllowedError") return;
+
+        notifyPlayer(
+          "Autoplay Disabled",
+          "Autoplay is disabled preventing the sound signifying the start of a game from playing. If you want to hear this sound, please enable autoplay for subsequent games.",
+          ["Enable", "Cancel"],
+        ).then((res) => {
+          switch (res) {
+            case "Enable":
+              playSound("game-start");
+            case "Cancel":
+              Chess.notificationDialog.dialog.close();
+          }
+        });
+      });
   }
 
   createComponents() {

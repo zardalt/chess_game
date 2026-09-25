@@ -98,3 +98,32 @@ export function capitalizeFirstLetter(s: string): string {
 
   return s[0]!.toUpperCase() + s.substring(1);
 }
+
+export type ChessSounds =
+  | "click"
+  | "move-self"
+  | "promote"
+  | "notify"
+  | "capture"
+  | "castle"
+  | "game-end"
+  | "game-start"
+  | "move-check";
+
+const Volume: Record<ChessSounds, number> = Object.freeze({
+  click: 0.3,
+  "game-start": 0.6,
+  "game-end": 0.8,
+  "move-self": 0.8,
+  "move-check": 0.8,
+  capture: 0.8,
+  promote: 0.6,
+  notify: 0.3,
+  castle: 0.8,
+});
+
+export function playSound(s: ChessSounds): Promise<void> {
+  const sound = new Audio(`../assets/sounds/${s}.mp3`);
+  sound.volume = Volume[s];
+  return sound.play();
+}

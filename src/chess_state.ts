@@ -16,7 +16,14 @@ import Knight from "./pieces/knight.js";
 import Pawn from "./pieces/pawn.js";
 import Queen from "./pieces/queen.js";
 import Rook from "./pieces/rook.js";
-import { assert, match, Trick, emptyImage } from "./utils.js";
+import {
+  assert,
+  match,
+  Trick,
+  emptyImage,
+  playSound,
+  ChessSounds,
+} from "./utils.js";
 
 type CaptureOptions = {
   toPos: string;
@@ -43,6 +50,7 @@ type ChessState = {
   isCheckMate: boolean;
   isStalemate: boolean;
   interrogatedPiecesTable: Record<string, Set<string>>;
+  lastOperation: ChessSounds | null;
   addEvents: () => void;
   removeEvents: () => void;
   showHints: (pos: string) => void;
@@ -104,6 +112,7 @@ const ChessState: ChessState = {
   isCheckMate: false,
   isStalemate: false,
   interrogatedPiecesTable: {},
+  lastOperation: null,
 
   addEvents() {
     this.pieceController = new AbortController();
@@ -139,7 +148,7 @@ const ChessState: ChessState = {
   },
 
   showHints(pos) {
-    if (ChessAnimation.isAnimating) return;
+    if (ChessAnimation.isAnimating || this.currentHintPos === pos) return;
 
     this.hideHints();
     this.currentHintPos = pos;
@@ -377,6 +386,8 @@ const ChessState: ChessState = {
     })
       .add(to)
       .delete(from);
+
+    this.lastOperation = "move-self";
   },
 
   async capturePiece(from, captureOptions) {
@@ -444,6 +455,8 @@ const ChessState: ChessState = {
       piecePositions[startInd++ % 2]!.add(captureOptions.toPos).delete(from);
       piecePositions[startInd % 2]!.delete(captureOptions.toPos);
     }
+
+    this.lastOperation = "capture";
   },
 
   async promotePawn(operationType, fromPos, toPos) {
@@ -474,6 +487,8 @@ const ChessState: ChessState = {
     } else {
       delete pieceInfo.pieceState;
     }
+
+    this.lastOperation = "promote";
   },
 
   async castleKing(kingCurrentPos, kingNewPos, rookCurrentPos, rookNewPos) {
@@ -512,6 +527,8 @@ const ChessState: ChessState = {
 
     piecePosSet.add(kingNewPos).add(rookNewPos).delete(kingCurrentPos);
     piecePosSet.delete(rookCurrentPos);
+
+    this.lastOperation = "castle";
   },
 
   postMove(fromInfo, toInfo) {
@@ -598,6 +615,7 @@ const ChessState: ChessState = {
   markKingAsChecked() {
     if (!this.kingInCheck) return;
 
+    this.lastOperation = "move-check";
     this.boardState[Chess.getOppKingPos()]!.element.classList.add(
       "hint",
       "check",
@@ -670,7 +688,6 @@ const ChessState: ChessState = {
   postOperation() {
     this.detectCheck();
     this.switchTurn();
-    ChessAnimation.isAnimating = false;
   },
 
   updateState(operationType, fromState, toState) {
@@ -701,18 +718,22 @@ const ChessState: ChessState = {
     }
   },
 
-  switchTurn() {
+  async switchTurn() {
     this.removeEvents();
-    this.rotateBoard();
     this.turn = this.turn === "white" ? "black" : "white";
     this.addEvents();
     this.setInterrogatedPieces();
     this.detectCheckAndStaleMate();
+    if (this.lastOperation) playSound(this.lastOperation);
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     if (this.isCheckMate || this.isStalemate) {
       this.removeEvents();
+      playSound("game-end");
       this.detectResult();
-    }
+    } else this.rotateBoard();
+
+    ChessAnimation.isAnimating = false;
   },
 
   detectResult() {
@@ -813,7 +834,7 @@ const ChessState: ChessState = {
 
   rotateBoard() {
     Board.playArea.classList.toggle("rotate");
-    this.pieceFacingDown = Chess.getOppPieceColor();
+    this.pieceFacingDown = ChessState.turn;
   },
 };
 

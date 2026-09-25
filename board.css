@@ -248,6 +248,7 @@ dialog {
 
   &#resultDialog {
     text-align: center;
+    max-width: 25em;
 
     .con2 {
       background-color: var(--primary);
@@ -305,6 +306,43 @@ dialog {
       &#closeDialog {
         color: var(--check);
         padding-inline: 1em;
+      }
+    }
+  }
+
+  &#notificationDialog {
+    max-width: 25em;
+    padding: 1.25em;
+    background-color: var(--primary);
+
+    & > #errTitle {
+      font-weight: 600;
+      color: var(--check);
+      margin-block-end: 0.5em;
+      font-size: 1.2rem;
+    }
+
+    & > #errDesc {
+      font-size: 0.9rem;
+      color: rgb(90 90 90);
+      margin-block-end: 2em;
+    }
+
+    & > #ctas {
+      text-align: right;
+
+      & > button {
+        padding: 0.6em;
+        min-width: 6em;
+        color: var(--primary);
+        background-color: var(--accent);
+        border-radius: 0.4em;
+        font-weight: 600;
+        font-size: 0.9rem;
+
+        &:not(:last-child) {
+          margin-inline-end: 1em;
+        }
       }
     }
   }

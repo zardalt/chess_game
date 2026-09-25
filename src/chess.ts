@@ -24,6 +24,12 @@ type Chess = {
     newGameBtn: HTMLButtonElement;
     closeDialogBtn: HTMLButtonElement;
   };
+  notificationDialog: {
+    dialog: HTMLDialogElement;
+    errTitle: HTMLParagraphElement;
+    errDesc: HTMLParagraphElement;
+    ctas: HTMLDivElement;
+  };
   convertNumericPosToAlpha(n: number): string;
   convertAlphaToNumericPos(pos: string): number;
   piecesImgs: Record<string, PieceImgs>;
@@ -46,6 +52,12 @@ const Chess: Chess = {
     resultInfo: $id("resultInfo") as HTMLParagraphElement,
     newGameBtn: $id("resultNewGame") as HTMLButtonElement,
     closeDialogBtn: $id("closeDialog") as HTMLButtonElement,
+  },
+  notificationDialog: {
+    dialog: $id("notificationDialog") as HTMLDialogElement,
+    errTitle: $id("errTitle") as HTMLParagraphElement,
+    errDesc: $id("errDesc") as HTMLParagraphElement,
+    ctas: $id("ctas") as HTMLDivElement,
   },
   convertNumericPosToAlpha(n) {
     const rank = this.rankNotation[n % 8]!;

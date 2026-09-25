@@ -12,6 +12,7 @@
 
 - ~~If the king is in check, make it impossible for the pieces to move unless they are defending the king.~~
 - ~~If a piece moving to a certain position places the king in check, prevent it from moving there.~~
+- Implement piece movement through drag and drop <!--NEXT-->
 
 ## Pawns
 
@@ -65,12 +66,11 @@
 - ~~Make the board capable of rotating based on the move~~
 - Allow users to save a game and load the game up when they visit the site again
 - Sync a chess engine so users can play against computers
-- Add sounds for each operation. <!--NEXT-->
+- ~~Add sounds for each operation.~~
 
 ## Code
 
-- Make the codebase cleaner and make operations more efficient
-- Document every function and make a function do one thing
+- Make the codebase cleaner and make operations more efficient and document every function and make a function do one thing
 - Create an API other users can use
 - Add a README.md
 

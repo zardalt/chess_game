@@ -1,7 +1,7 @@
 import ChessAnimation from "../animation.js";
 import Chess, { PieceType } from "../chess.js";
 import ChessState from "../chess_state.js";
-import { assert } from "../utils.js";
+import { assert, playSound } from "../utils.js";
 
 type OffsetNumbers = -1 | 0 | 1;
 
@@ -26,12 +26,15 @@ export default abstract class Piece<T> {
   addEventListeners() {
     assert(this.signal);
 
-    ChessState.boardState[this.position]?.element.addEventListener(
+    const element = ChessState.boardState[this.position]!.element;
+
+    element.addEventListener(
       "click",
       () => {
         if (ChessAnimation.isAnimating) return;
         this.calculateValidMoves();
 
+        playSound("click");
         if (ChessState.currentHintPos === this.position) ChessState.hideHints();
         else ChessState.showHints(this.position);
       },
