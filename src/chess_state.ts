@@ -1,3 +1,6 @@
+import { Interactable } from "../node_modules/@interactjs/core/Interactable.d.js";
+import "../node_modules/@interactjs/actions/drop/index.js";
+import interact from "../node_modules/@interactjs/interact/index.js";
 import ChessAnimation, { AnimationType } from "./animation.js";
 import Board from "./board.js";
 import Chess, {
@@ -39,6 +42,7 @@ type ChessState = {
   hintController: AbortController;
   pieceFacingDown: PieceColor;
   hints: string[];
+  interactables: Interactable[];
   currentHintPos: string | null;
   currentPromotionPopover: HTMLButtonElement[];
   pawnPromotionPopoverAnchor: HTMLButtonElement | null;
@@ -55,8 +59,12 @@ type ChessState = {
   removeEvents: () => void;
   showHints: (pos: string) => void;
   hideHints: () => void;
-  movePiece: (from: string, to: string) => Promise<void>;
-  capturePiece: (from: string, captureOptions: CaptureOptions) => Promise<void>;
+  movePiece: (from: string, to: string, drag?: boolean) => Promise<void>;
+  capturePiece: (
+    from: string,
+    captureOptions: CaptureOptions,
+    drag?: boolean,
+  ) => Promise<void>;
   promotePawn: (
     operationType: "move" | "capture",
     fromPos: string,
@@ -67,8 +75,10 @@ type ChessState = {
     kingNewPos: string,
     rookCurrentPos: string,
     rookNewPos: string,
+    drag?: boolean,
   ) => Promise<void>;
   postMove: (fromInfo: PieceInfo, toInfo: PieceInfo) => void;
+  postRemove: (atInfo: PieceInfo) => void;
   detectCheck: () => void;
   markKingAsChecked: () => void;
   calculateAllowedPositions(pos: string, destination: string): string[];
@@ -94,6 +104,7 @@ const ChessState: ChessState = {
   hintController: new AbortController(),
   pieceFacingDown: "white",
   hints: [],
+  interactables: [],
   currentHintPos: null,
   currentPromotionPopover: [],
   pawnPromotionPopoverAnchor: null,
@@ -157,9 +168,35 @@ const ChessState: ChessState = {
     const piece = this.boardState[pos]!.piece!;
     assert(piece?.validMoves);
 
+    const preDragOperation = () => {
+      const img = this.boardState[pos]!.element.querySelector("img")!;
+
+      img.style.cursor = "";
+      img.style.zIndex = "0";
+    };
+
+    const createInteraction = (
+      element: HTMLButtonElement,
+      callback: () => any,
+    ) => {
+      return interact(element).dropzone({
+        listeners: {
+          drop() {
+            preDragOperation();
+            callback();
+          },
+        },
+      });
+    };
+
     // =================================
     // MOVE
     // =================================
+
+    const moveOperation = async (toPos: string, drag: boolean = false) => {
+      await this.movePiece(pos, toPos, drag);
+      this.postOperation();
+    };
 
     piece.validMoves!.move.forEach((toPos) => {
       const element = this.boardState[toPos]!.element;
@@ -167,12 +204,18 @@ const ChessState: ChessState = {
       element.disabled = false;
       element.addEventListener(
         "click",
-        async () => {
-          await this.movePiece(pos, toPos);
-          this.postOperation();
+        () => {
+          moveOperation(toPos);
         },
         { signal: this.hintController.signal },
       );
+
+      this.interactables.push(
+        createInteraction(element, () => {
+          moveOperation(toPos, true);
+        }),
+      );
+
       element.classList.add("hint", "move");
 
       this.hints.push(toPos);
@@ -206,21 +249,29 @@ const ChessState: ChessState = {
     // Pawn promotion
     const promotionMovePos = (piece as Pawn).validMoves!.promote?.move;
     if (promotionMovePos) {
+      const promotionOperation = async () => {
+        this.pawnPromotionPopoverAnchor?.style.removeProperty("anchor-name");
+        element.style.setProperty("anchor-name", "--promoteCell");
+        this.pawnPromotionPopoverAnchor = element;
+
+        await this.promotePawn("move", pos, promotionMovePos);
+        this.postOperation();
+      };
+
       const element = this.boardState[promotionMovePos]!.element;
 
       element.disabled = false;
-      element.addEventListener(
-        "click",
-        async () => {
-          this.pawnPromotionPopoverAnchor?.style.removeProperty("anchor-name");
-          element.style.setProperty("anchor-name", "--promoteCell");
-          this.pawnPromotionPopoverAnchor = element;
+      element.addEventListener("click", promotionOperation, {
+        signal: this.hintController.signal,
+      });
 
-          await this.promotePawn("move", pos, promotionMovePos);
-          this.postOperation();
-        },
-        { signal: this.hintController.signal },
+      this.interactables.push(
+        createInteraction(element, () => {
+          Chess.pawnPromotionPopover.showPopover();
+          promotionOperation();
+        }),
       );
+
       element.classList.add("hint", "promote");
       initPopover(element);
       this.hints.push(promotionMovePos);
@@ -229,6 +280,17 @@ const ChessState: ChessState = {
     // =================================
     // CAPTURE
     // =================================
+
+    const defaultCaptureOperation = async (toPos: string, drag = false) => {
+      await this.capturePiece(
+        pos,
+        {
+          toPos,
+        },
+        drag,
+      );
+      this.postOperation();
+    };
 
     // Default capture
     // If it's a pawn, return capture.capture else just return capture
@@ -242,16 +304,16 @@ const ChessState: ChessState = {
       const element = this.boardState[toPos]!.element;
 
       element.disabled = false;
-      element.addEventListener(
-        "click",
-        async () => {
-          await this.capturePiece(pos, {
-            toPos,
-          });
-          this.postOperation();
-        },
-        { signal: this.hintController.signal },
+      element.addEventListener("click", () => defaultCaptureOperation(toPos), {
+        signal: this.hintController.signal,
+      });
+
+      this.interactables.push(
+        createInteraction(element, () => {
+          defaultCaptureOperation(toPos, true);
+        }),
       );
+
       element.classList.add("hint", "capture");
 
       this.hints.push(toPos);
@@ -261,45 +323,69 @@ const ChessState: ChessState = {
       // EnPassant capture
       const enPassantPos = (piece as Pawn).validMoves!.capture.enPassant;
       if (enPassantPos) {
+        const enPassantCaptureOperation = async (drag = false) => {
+          await this.capturePiece(
+            pos,
+            {
+              toPos: enPassantPos[0],
+              targetPos: enPassantPos[1],
+            },
+            drag,
+          );
+          this.postOperation();
+        };
         const element = this.boardState[enPassantPos[0]]!.element;
         assert(element);
 
         element.disabled = false;
-        element.addEventListener(
-          "click",
-          async () => {
-            await this.capturePiece(pos, {
-              toPos: enPassantPos[0],
-              targetPos: enPassantPos[1],
-            });
-            this.postOperation();
-          },
-          { signal: this.hintController.signal },
+        element.addEventListener("click", () => enPassantCaptureOperation(), {
+          signal: this.hintController.signal,
+        });
+
+        this.interactables.push(
+          createInteraction(element, () => {
+            enPassantCaptureOperation(true);
+          }),
         );
+
         element.classList.add("hint", "capture");
 
         this.hints.push(enPassantPos[0]);
       }
 
       // Promote by capture
+      const capturePromoteOperation = async (
+        element: HTMLButtonElement,
+        move: string,
+      ) => {
+        this.pawnPromotionPopoverAnchor?.style.removeProperty("anchor-name");
+        element.style.setProperty("anchor-name", "--promoteCell");
+        this.pawnPromotionPopoverAnchor = element;
+
+        await this.promotePawn("capture", pos, move);
+        this.postOperation();
+      };
+
       (piece as Pawn).validMoves!.promote.capture.forEach((move) => {
         const element = this.boardState[move]!.element;
         element.disabled = false;
-        element.classList.add("hint", "promote");
+
         element.addEventListener(
           "click",
-          async () => {
-            this.pawnPromotionPopoverAnchor?.style.removeProperty(
-              "anchor-name",
-            );
-            element.style.setProperty("anchor-name", "--promoteCell");
-            this.pawnPromotionPopoverAnchor = element;
-
-            await this.promotePawn("capture", pos, move);
-            this.postOperation();
+          () => capturePromoteOperation(element, move),
+          {
+            signal: this.hintController.signal,
           },
-          { signal: this.hintController.signal },
         );
+
+        this.interactables.push(
+          createInteraction(element, () => {
+            Chess.pawnPromotionPopover.showPopover();
+            capturePromoteOperation(element, move);
+          }),
+        );
+
+        element.classList.add("hint", "promote");
 
         initPopover(element);
         this.hints.push(move);
@@ -314,6 +400,16 @@ const ChessState: ChessState = {
       piece.name === "king" &&
       (piece.validMoves as KingMoves).castle.length !== 0
     ) {
+      const castlingOperation = async (
+        kingNewPos: string,
+        rookFormerPos: string,
+        rookNewPos: string,
+        drag = false,
+      ) => {
+        await this.castleKing(pos, kingNewPos, rookFormerPos, rookNewPos, drag);
+        this.postOperation();
+      };
+
       (piece.validMoves as KingMoves).castle.forEach(
         ([kingNewPos, rookFormerPos, rookNewPos]) => {
           const element = this.boardState[kingNewPos]!.element;
@@ -321,11 +417,16 @@ const ChessState: ChessState = {
           element.disabled = false;
           element.addEventListener(
             "click",
-            async () => {
-              await this.castleKing(pos, kingNewPos, rookFormerPos, rookNewPos);
-              this.postOperation();
+            () => {
+              castlingOperation(kingNewPos, rookFormerPos, rookNewPos);
             },
             { signal: this.hintController.signal },
+          );
+
+          this.interactables.push(
+            createInteraction(element, () => {
+              castlingOperation(kingNewPos, rookFormerPos, rookNewPos, true);
+            }),
           );
           element.classList.add("hint", "move");
 
@@ -355,9 +456,12 @@ const ChessState: ChessState = {
       element.classList.remove("hint", "move", "capture", "promote");
     });
     this.hints = [];
+
+    this.interactables.forEach((interactable) => interactable.unset());
+    this.interactables = [];
   },
 
-  async movePiece(from, to) {
+  async movePiece(from, to, drag = false) {
     this.hideHints();
 
     const fromState = ChessState.boardState[from]!;
@@ -368,10 +472,11 @@ const ChessState: ChessState = {
         "check",
       );
 
-    await new ChessAnimation("move", {
-      fromPos: from,
-      toPos: to,
-    }).finished;
+    !drag &&
+      (await new ChessAnimation("move", {
+        fromPos: from,
+        toPos: to,
+      }).finished);
 
     const toState = ChessState.boardState[to]!;
 
@@ -390,8 +495,8 @@ const ChessState: ChessState = {
     this.lastOperation = "move-self";
   },
 
-  async capturePiece(from, captureOptions) {
-    this.hideHints();
+  async capturePiece(from, captureOptions, drag = false) {
+    !drag && this.hideHints();
 
     const fromState = ChessState.boardState[from]!;
     const toState = ChessState.boardState[captureOptions.toPos]!;
@@ -413,20 +518,22 @@ const ChessState: ChessState = {
       captureOptions.targetPos &&
       captureOptions.toPos !== captureOptions.targetPos
     ) {
-      await new ChessAnimation(
-        ["move", "remove"],
-        [
-          {
-            fromPos: from,
-            toPos: captureOptions.toPos,
-          },
-          { toPos: captureOptions.targetPos },
-        ],
-      ).finished;
+      !drag &&
+        (await new ChessAnimation(
+          ["move", "remove"],
+          [
+            {
+              fromPos: from,
+              toPos: captureOptions.toPos,
+            },
+            { toPos: captureOptions.targetPos },
+          ],
+        ).finished);
 
       const targetState = this.boardState[captureOptions.targetPos]!;
 
       postMove();
+      this.postRemove(targetState);
       this.updateState("remove", targetState);
 
       let startInd = this.turn === "black" ? 1 : 0;
@@ -436,16 +543,17 @@ const ChessState: ChessState = {
       piecePositions[startInd % 2]!.delete(captureOptions.targetPos);
     } else {
       // Default capture
-      await new ChessAnimation(
-        ["move", "remove"],
-        [
-          {
-            fromPos: from,
-            toPos: captureOptions.toPos,
-          },
-          { toPos: captureOptions.toPos },
-        ],
-      ).finished;
+      !drag &&
+        (await new ChessAnimation(
+          ["move", "remove"],
+          [
+            {
+              fromPos: from,
+              toPos: captureOptions.toPos,
+            },
+            { toPos: captureOptions.toPos },
+          ],
+        ).finished);
 
       postMove();
 
@@ -491,16 +599,23 @@ const ChessState: ChessState = {
     this.lastOperation = "promote";
   },
 
-  async castleKing(kingCurrentPos, kingNewPos, rookCurrentPos, rookNewPos) {
+  async castleKing(
+    kingCurrentPos,
+    kingNewPos,
+    rookCurrentPos,
+    rookNewPos,
+    drag = false,
+  ) {
     this.hideHints();
 
-    await new ChessAnimation(
-      ["move", "move"],
-      [
-        { fromPos: kingCurrentPos, toPos: kingNewPos },
-        { fromPos: rookCurrentPos, toPos: rookNewPos },
-      ],
-    ).finished;
+    !drag &&
+      (await new ChessAnimation(
+        ["move", "move"],
+        [
+          { fromPos: kingCurrentPos, toPos: kingNewPos },
+          { fromPos: rookCurrentPos, toPos: rookNewPos },
+        ],
+      ).finished);
 
     // update state
     // update pieces
@@ -535,9 +650,6 @@ const ChessState: ChessState = {
     const fromImg = fromInfo.element.querySelector("img")!;
     const toImg = toInfo.element.querySelector("img")!;
 
-    assert(fromImg);
-    assert(toImg);
-
     fromImg.style.translate = "0 0";
     toImg.style.translate = "0 0";
 
@@ -545,6 +657,13 @@ const ChessState: ChessState = {
     toInfo.element!.appendChild(fromImg.cloneNode());
     fromImg.remove();
     fromInfo.element!.appendChild(emptyImage.cloneNode());
+  },
+
+  postRemove(atInfo) {
+    const atImg = atInfo.element.querySelector("img")!;
+
+    atImg.remove();
+    atInfo.element.appendChild(emptyImage.cloneNode());
   },
 
   detectCheck() {

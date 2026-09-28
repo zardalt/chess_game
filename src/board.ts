@@ -20,7 +20,7 @@ export default class Board {
   pieceFacingDown: PieceColor = "white";
 
   defaultBoardSetup: Record<number, PieceImgs> = {
-    // 0: Chess.piecesImgs.BLACK_ROOK!,
+    0: Chess.piecesImgs.BLACK_ROOK!,
     1: Chess.piecesImgs.BLACK_KNIGHT!,
     2: Chess.piecesImgs.BLACK_BISHOP!,
     3: Chess.piecesImgs.BLACK_QUEEN!,
@@ -28,7 +28,7 @@ export default class Board {
     5: Chess.piecesImgs.BLACK_BISHOP!,
     6: Chess.piecesImgs.BLACK_KNIGHT!,
     7: Chess.piecesImgs.BLACK_ROOK!,
-    8: Chess.piecesImgs.WHITE_PAWN!,
+    8: Chess.piecesImgs.BLACK_PAWN!,
     9: Chess.piecesImgs.BLACK_PAWN!,
     10: Chess.piecesImgs.BLACK_PAWN!,
     11: Chess.piecesImgs.BLACK_PAWN!,
@@ -63,7 +63,6 @@ export default class Board {
     this.createComponents();
     this.placePieces();
     ChessState.addEvents();
-    return;
     playSound("game-start")
       .then()
       .catch((err) => {
@@ -132,6 +131,8 @@ export default class Board {
         };
 
         const cellPiece = document.createElement("img");
+
+        cellPiece.draggable = false;
         const cellPieceImg = this.defaultBoardSetup[loopIndex];
 
         if (cellPieceImg) {

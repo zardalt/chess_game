@@ -134,6 +134,7 @@ button {
     & > img {
       width: 85%;
       transition: var(--rotate-transition);
+      touch-action: none;
     }
   }
 }
@@ -170,6 +171,7 @@ button {
 
   &.check::before {
     background-color: var(--check);
+    pointer-events: none;
   }
 }
 

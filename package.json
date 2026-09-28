@@ -4,5 +4,11 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@interactjs/actions": "^1.10.28",
+    "@interactjs/auto-start": "^1.10.28",
+    "@interactjs/dev-tools": "^1.10.28",
+    "@interactjs/interact": "^1.10.28"
   }
 }
