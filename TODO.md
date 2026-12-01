@@ -17,6 +17,7 @@
 
 - ~~Implement pawn promotion logic~~
 - ~~Prevent pawns from carrying out an enpassant when doing so puts the king in check.~~
+- ~Pawns do not put the opponent king in check when the king is on a promotion point~
 
 ## King
 
@@ -25,7 +26,7 @@
 - ~~Make the king unable to put himself in a position where he would be in check~~
 - ~~If king is in check, let him not be able to move to positions where he will still be in check.~~
 - ~~Make sure the castling behavior adheres to the official rules of castling~~
-- ~~Fix bug where king can move to a position even though it is under attaack by a knight~~
+- ~~Fix bug where king can move to a position even though it is under attack by a knight~~
 
 ## Dialogs
 
@@ -67,6 +68,9 @@
 - Sync a chess engine so users can play against computers
 - ~~Add sounds for each operation.~~
 - ~~Implement drag and drop~~
+- ~When the letters and numbers rotates, make the lettering and numbering still accurate~
+- ~Show the pieces that have been captured~
+- Prevent the player from being able to play till the board is done rotating
 
 ## Code
 

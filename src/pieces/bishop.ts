@@ -2,9 +2,28 @@ import Piece from "./pieces.js";
 import Chess, { PieceMoves, PieceType } from "../chess.js";
 import ChessState from "../chess_state.js";
 
+/**
+ * The Bishop class holds the movement and capturing logic for
+ * the bishop piece
+ *
+ * @class
+ * @constructor
+ * @extends Piece
+ * @param {string} position
+ * @param {signal=} AbortSignal
+ * @param {string=} ignoreKingPos
+ */
 export default class Bishop extends Piece<PieceMoves> {
-  name: PieceType = "bishop";
+  readonly name: PieceType = "bishop";
   moves: string[][] | null = null;
+
+  /**
+   * This is a position the piece is supposed to ignore when calculating
+   * it's moves.
+   * // TODO: Figure out why
+   *
+   * @property {string | undefined}
+   */
   ignoreKingPos;
 
   constructor(position: string, signal?: AbortSignal, ignoreKingPos?: string) {

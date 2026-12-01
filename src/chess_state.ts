@@ -11,6 +11,7 @@ import Chess, {
   TypeofPieces,
   PawnMoves,
   PieceMoves,
+  CapturedPieces,
 } from "./chess.js";
 import { declareResult, getPawnPromotion } from "./dialog.js";
 import Bishop from "./pieces/bishop.js";
@@ -89,6 +90,7 @@ type ChessState = {
     fromState?: PieceInfo,
     toState?: PieceInfo,
   ) => void;
+  updateCapturedElements: (capturePos: string) => void;
   switchTurn: () => void;
   detectResult: () => void;
   setInterrogatedPieces: () => void;
@@ -508,6 +510,9 @@ const ChessState: ChessState = {
       );
 
     const postMove = () => {
+      this.updateCapturedElements(
+        captureOptions.targetPos || captureOptions.toPos,
+      );
       fromState.element.disabled = true;
       this.postMove(fromState, toState);
       fromState.piece!.pieceCallback(captureOptions.toPos);
@@ -675,12 +680,9 @@ const ChessState: ChessState = {
     this.allowedPositions.clear();
     this.kingInCheck = null;
 
-    this.boardState[Chess.getKingPos()]?.element.classList.remove(
-      "hint",
-      "check",
-    );
-
     const kingPos = Chess.getKingPos();
+
+    this.boardState[kingPos]?.element.classList.remove("hint", "check");
 
     for (const pos of match(this.turn, {
       white: () => this.whitePiecesPos,
@@ -694,6 +696,8 @@ const ChessState: ChessState = {
       if (pos === kingPos) continue;
       const pieceInfo = this.boardState[pos]!;
       assert(pieceInfo.pieceName);
+
+      // if (pieceInfo.pieceName === "pawn") debugger;
 
       // In case, pieceClass is a Pawn, don't set
       // enpassant is set to false
@@ -709,7 +713,10 @@ const ChessState: ChessState = {
         match(
           pieceClass.name,
           {
-            pawn: () => (pieceClass.validMoves as PawnMoves).capture.capture,
+            pawn: () => {
+              const pawn = pieceClass.validMoves as PawnMoves;
+              return pawn.capture.capture.concat(pawn.promote.capture);
+            },
           },
           () => (pieceClass.validMoves as PieceMoves).capture,
         ).includes(Chess.getOppKingPos())
@@ -835,6 +842,23 @@ const ChessState: ChessState = {
         delete fromState!.img;
         break;
     }
+  },
+
+  updateCapturedElements(capturePos) {
+    const pieceName = this.boardState[capturePos]!.pieceName!;
+    assert(pieceName);
+
+    const capturedPiece = new Image();
+    capturedPiece.src = Chess.getImgPath(
+      `${pieceName}-${Chess.getOppPieceColor()[0]}`,
+    );
+    capturedPiece.draggable = false;
+
+    Chess.capturedPieces[this.turn][
+      pieceName === "queen"
+        ? pieceName
+        : Trick<keyof CapturedPieces[keyof CapturedPieces]>(pieceName + "s")
+    ].appendChild(capturedPiece);
   },
 
   async switchTurn() {

@@ -5,6 +5,7 @@ import Chess, {
   PieceImgs,
   PieceState,
   PieceColor,
+  CapturedPieces,
 } from "./chess.js";
 import ChessState from "./chess_state.js";
 import { notifyPlayer } from "./dialog.js";
@@ -19,43 +20,49 @@ export default class Board {
 
   pieceFacingDown: PieceColor = "white";
 
-  defaultBoardSetup: Record<number, PieceImgs> = {
-    0: Chess.piecesImgs.BLACK_ROOK!,
-    1: Chess.piecesImgs.BLACK_KNIGHT!,
-    2: Chess.piecesImgs.BLACK_BISHOP!,
-    3: Chess.piecesImgs.BLACK_QUEEN!,
-    4: Chess.piecesImgs.BLACK_KING!,
-    5: Chess.piecesImgs.BLACK_BISHOP!,
-    6: Chess.piecesImgs.BLACK_KNIGHT!,
-    7: Chess.piecesImgs.BLACK_ROOK!,
-    8: Chess.piecesImgs.BLACK_PAWN!,
-    9: Chess.piecesImgs.BLACK_PAWN!,
-    10: Chess.piecesImgs.BLACK_PAWN!,
-    11: Chess.piecesImgs.BLACK_PAWN!,
-    12: Chess.piecesImgs.BLACK_PAWN!,
-    13: Chess.piecesImgs.BLACK_PAWN!,
-    14: Chess.piecesImgs.BLACK_PAWN!,
-    15: Chess.piecesImgs.BLACK_PAWN!,
-    48: Chess.piecesImgs.WHITE_PAWN!,
-    49: Chess.piecesImgs.WHITE_PAWN!,
-    50: Chess.piecesImgs.WHITE_PAWN!,
-    51: Chess.piecesImgs.WHITE_PAWN!,
-    52: Chess.piecesImgs.WHITE_PAWN!,
-    53: Chess.piecesImgs.WHITE_PAWN!,
-    54: Chess.piecesImgs.WHITE_PAWN!,
-    55: Chess.piecesImgs.WHITE_PAWN!,
-    56: Chess.piecesImgs.WHITE_ROOK!,
-    57: Chess.piecesImgs.WHITE_KNIGHT!,
-    58: Chess.piecesImgs.WHITE_BISHOP!,
-    59: Chess.piecesImgs.WHITE_QUEEN!,
-    60: Chess.piecesImgs.WHITE_KING!,
-    61: Chess.piecesImgs.WHITE_BISHOP!,
-    62: Chess.piecesImgs.WHITE_KNIGHT!,
-    63: Chess.piecesImgs.WHITE_ROOK!,
-  };
+  defaultBoardSetup: Record<number, PieceImgs>;
 
-  constructor(element: HTMLDivElement) {
+  constructor(element: HTMLDivElement, loadPreviousGame = false) {
     this.board = element;
+
+    if (!loadPreviousGame)
+      this.defaultBoardSetup = {
+        0: Chess.piecesImgs.BLACK_ROOK!,
+        1: Chess.piecesImgs.BLACK_KNIGHT!,
+        2: Chess.piecesImgs.BLACK_BISHOP!,
+        3: Chess.piecesImgs.BLACK_QUEEN!,
+        4: Chess.piecesImgs.BLACK_KING!,
+        5: Chess.piecesImgs.BLACK_BISHOP!,
+        6: Chess.piecesImgs.BLACK_KNIGHT!,
+        7: Chess.piecesImgs.BLACK_ROOK!,
+        8: Chess.piecesImgs.BLACK_PAWN!,
+        9: Chess.piecesImgs.BLACK_PAWN!,
+        10: Chess.piecesImgs.BLACK_PAWN!,
+        11: Chess.piecesImgs.BLACK_PAWN!,
+        12: Chess.piecesImgs.BLACK_PAWN!,
+        13: Chess.piecesImgs.BLACK_PAWN!,
+        14: Chess.piecesImgs.BLACK_PAWN!,
+        15: Chess.piecesImgs.BLACK_PAWN!,
+        48: Chess.piecesImgs.WHITE_PAWN!,
+        49: Chess.piecesImgs.WHITE_PAWN!,
+        50: Chess.piecesImgs.WHITE_PAWN!,
+        51: Chess.piecesImgs.WHITE_PAWN!,
+        52: Chess.piecesImgs.WHITE_PAWN!,
+        53: Chess.piecesImgs.WHITE_PAWN!,
+        54: Chess.piecesImgs.WHITE_PAWN!,
+        55: Chess.piecesImgs.WHITE_PAWN!,
+        56: Chess.piecesImgs.WHITE_ROOK!,
+        57: Chess.piecesImgs.WHITE_KNIGHT!,
+        58: Chess.piecesImgs.WHITE_BISHOP!,
+        59: Chess.piecesImgs.WHITE_QUEEN!,
+        60: Chess.piecesImgs.WHITE_KING!,
+        61: Chess.piecesImgs.WHITE_BISHOP!,
+        62: Chess.piecesImgs.WHITE_KNIGHT!,
+        63: Chess.piecesImgs.WHITE_ROOK!,
+      };
+    // TODO: Write an algorithm that gets the previous game from localStorage and then
+    // parses it to a boardSetup object
+    else this.defaultBoardSetup = {};
     this.setupBoard();
   }
 
@@ -92,6 +99,33 @@ export default class Board {
     file1.id = "leftNumbers";
     const file2 = document.createElement("p");
     file2.id = "rightNumbers";
+
+    const capturedPieces = document.createElement("div");
+    capturedPieces.id = "capturedPieces";
+    const whiteCapturedPieces = document.createElement("div");
+    const blackCapturedPieces = document.createElement("div");
+
+    (
+      [
+        "pawns",
+        "rooks",
+        "knights",
+        "bishops",
+        "queen",
+      ] as (keyof CapturedPieces["white"])[]
+    ).forEach((pieceType) => {
+      const pieceContainer = document.createElement("div");
+      pieceContainer.classList.add(pieceType);
+
+      whiteCapturedPieces.appendChild(pieceContainer);
+      Chess.capturedPieces.white[pieceType] = pieceContainer;
+
+      const clonedElem = pieceContainer.cloneNode(true) as HTMLDivElement;
+      blackCapturedPieces.appendChild(clonedElem);
+      Chess.capturedPieces.black[pieceType] = clonedElem;
+    });
+    capturedPieces.append(whiteCapturedPieces, blackCapturedPieces);
+
     const playArea = document.createElement("div");
     playArea.id = "playArea";
 
@@ -112,6 +146,7 @@ export default class Board {
     });
 
     this.board.append(rank1, rank2, file1, file2, playArea);
+    document.body.append(capturedPieces);
     Board.playArea = playArea;
   }
 

@@ -7,9 +7,21 @@ import Knight from "./pieces/knight.js";
 import Pawn from "./pieces/pawn.js";
 import Queen from "./pieces/queen.js";
 import Rook from "./pieces/rook.js";
-import { assert, $id } from "./utils.js";
+import { assert, $id, Trick } from "./utils.js";
 
+const programStartup = $id("programStartup") as HTMLDivElement;
 export type PieceImgs = `${PieceType}-${MinifiedPieceColor}`;
+
+export type CapturedPieces = Record<
+  "white" | "black",
+  {
+    pawns: HTMLDivElement;
+    knights: HTMLDivElement;
+    bishops: HTMLDivElement;
+    rooks: HTMLDivElement;
+    queen: HTMLDivElement;
+  }
+>;
 
 type Chess = {
   rankNotation: "abcdefgh";
@@ -30,6 +42,7 @@ type Chess = {
     errDesc: HTMLParagraphElement;
     ctas: HTMLDivElement;
   };
+  capturedPieces: CapturedPieces;
   convertNumericPosToAlpha(n: number): string;
   convertAlphaToNumericPos(pos: string): number;
   piecesImgs: Record<string, PieceImgs>;
@@ -59,6 +72,10 @@ const Chess: Chess = {
     errDesc: $id("errDesc") as HTMLParagraphElement,
     ctas: $id("ctas") as HTMLDivElement,
   },
+  capturedPieces: Trick({
+    white: {},
+    black: {},
+  }),
   convertNumericPosToAlpha(n) {
     const rank = this.rankNotation[n % 8]!;
     const file = this.fileNotation[7 - Math.floor(n / 8)];
@@ -181,10 +198,26 @@ export type PieceInfo = {
 };
 
 function initChess() {
-  const board = document.getElementById("board");
+  if (localStorage.getItem("savedGame") === null) {
+    startChess();
+    return;
+  }
+
+  programStartup.children
+    .item(0)
+    ?.addEventListener("click", () => startChess());
+
+  programStartup.children
+    .item(1)
+    ?.addEventListener("click", () => startChess(true));
+}
+
+function startChess(loadPreviousGame = false) {
+  programStartup.innerHTML = "";
+  const board = document.getElementById("chessBoard");
 
   if (!(board instanceof HTMLDivElement)) return;
-  new Board(board);
+  new Board(board, loadPreviousGame);
 
   initializeDialogEvents();
 }

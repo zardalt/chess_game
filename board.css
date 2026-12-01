@@ -58,30 +58,70 @@ button {
   }
 }
 
-#board {
+#chessBoard {
   aspect-ratio: 1;
   width: 75%;
   max-width: 500px;
   background-color: var(--primary);
   position: relative;
   transition: var(--rotate-transition);
+  z-index: 1;
+
+  anchor-name: --chess-board;
+
+  & * {
+    user-select: none;
+  }
 }
 
-#board > p {
+#chessBoard > p {
   color: var(--accent);
   position: absolute;
   display: flex;
   justify-content: space-around;
 }
 
-#board:has(.rotate) {
-  &,
+#chessBoard:has(.rotate) {
   #whiteAlphabets,
   #blackAlphabets,
   #rightNumbers,
-  #leftNumbers,
-  #playArea > button > img {
+  #leftNumbers {
+    & > * {
+      rotate: z 180deg;
+    }
+  }
+
+  &,
+  & > #playArea > button > img {
     rotate: z 180deg;
+  }
+}
+
+#capturedPieces > * {
+  position: fixed;
+  position-anchor: --chess-board;
+  /* left: calc(anchor(right) + 1em); */
+  /* top: anchor(top); */
+  /* bottom: anchor(bottom); */
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+
+  & > * {
+    display: contents;
+
+    & > img {
+      width: 35px;
+    }
+  }
+
+  &:last-child {
+    left: calc(anchor(right) + 1em);
+    top: anchor(top);
+  }
+
+  &:first-child {
+    right: calc(anchor(left) + 1em);
+    bottom: anchor(bottom);
   }
 }
 
@@ -137,6 +177,33 @@ button {
       touch-action: none;
     }
   }
+}
+
+.setting-btn {
+  position: fixed;
+  top: 2em;
+  left: 2em;
+  color: var(--primary);
+  background-color: transparent;
+  font-weight: bold;
+  font-size: 1.1rem;
+  anchor-name: --setting-btn;
+}
+
+#duringGameSettings {
+  position-anchor: --setting-btn;
+  position-area: bottom;
+  left: anchor(left);
+  top: calc(anchor(bottom) + 0.6em);
+
+  padding: 1em 1.5em;
+  border-radius: 0.3em;
+  background-color: var(--primary);
+  border: 2px solid var(--accent);
+}
+
+#programStartup {
+  display: none;
 }
 
 .hint {

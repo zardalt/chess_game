@@ -13,18 +13,69 @@
     <script src="./dist/chess.js" defer type="module"></script>
   </head>
   <body>
-    <div id="board"></div>
+    <div id="programStartup">
+      <button>Play against another player</button>
+      <button>Play against computer</button>
+      <button>Continue Previous Game</button>
+    </div>
+
+    <div id="chessBoard"></div>
+
+    <button class="setting-btn" popovertarget="duringGameSettings">
+      Setting
+    </button>
 
     <!-- =================================== -->
     <!-- DIALOGS -->
     <!-- =================================== -->
 
-    <div popover id="pawnPromotion">
+    <div popover="auto" id="pawnPromotion">
       <button><img /></button>
       <button><img /></button>
       <button><img /></button>
       <button><img /></button>
     </div>
+
+    <div id="duringGameSettings" popover="auto">
+      <div class="colors">
+        <span>Colors</span>
+        <div>
+          <span class="primary"></span>
+          <span class="accent"></span>
+        </div>
+      </div>
+      <div class="animation">
+        <label for="animationSpeed">Animation Speed</label>
+        <input
+          id="animationSpeed"
+          type="number"
+          step="5"
+          min="0"
+          max="100"
+          value="50"
+          inputmode="numeric"
+        />
+      </div>
+      <div class="rotate">
+        <label for="rotateBoard">Rotate Board</label>
+        <input type="checkbox" checked="true" id="rotateBoard" />
+      </div>
+    </div>
+
+    <dialog id="beforeGameSettings">
+      <!--
+        timer                   only pre game
+        start new game
+        load previous game      only program startup
+        animation speed
+        board rotate
+        ask before every game
+        change board colors
+        select who starts       only pre game
+        allow undo and redo     only pre game
+        allow automatic draws   only pre game
+      -->
+    </dialog>
 
     <dialog id="resultDialog">
       <div class="con2">
