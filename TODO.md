@@ -27,6 +27,7 @@
 - ~~If king is in check, let him not be able to move to positions where he will still be in check.~~
 - ~~Make sure the castling behavior adheres to the official rules of castling~~
 - ~~Fix bug where king can move to a position even though it is under attack by a knight~~
+- When the king is in checkmate, he can go to a cell which is under attack by an opponent piece. Fix that bug
 
 ## Dialogs
 

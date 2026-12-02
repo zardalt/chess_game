@@ -28,6 +28,7 @@ import {
   playSound,
   ChessSounds,
 } from "./utils.js";
+import userSettings from "./setting.js";
 
 type CaptureOptions = {
   toPos: string;
@@ -864,6 +865,11 @@ const ChessState: ChessState = {
   async switchTurn() {
     this.removeEvents();
     this.turn = this.turn === "white" ? "black" : "white";
+
+    if (userSettings.rotateBoard) {
+      this.pieceFacingDown = this.turn;
+    }
+
     this.addEvents();
     this.setInterrogatedPieces();
     this.detectCheckAndStaleMate();
@@ -874,7 +880,7 @@ const ChessState: ChessState = {
       this.removeEvents();
       playSound("game-end");
       this.detectResult();
-    } else this.rotateBoard();
+    } else userSettings.rotateBoard && this.rotateBoard();
 
     ChessAnimation.isAnimating = false;
   },
@@ -976,8 +982,9 @@ const ChessState: ChessState = {
   },
 
   rotateBoard() {
-    Board.playArea.classList.toggle("rotate");
-    this.pieceFacingDown = ChessState.turn;
+    this.pieceFacingDown === "white"
+      ? Board.playArea.classList.remove("rotate")
+      : Board.playArea.classList.add("rotate");
   },
 };
 

@@ -153,7 +153,7 @@ export default abstract class Piece<T> {
 
     const image = element.querySelector("img")!;
     const position = { x: 0, y: 0 };
-    const positionUpdateFunc = match(ChessState.turn, {
+    const positionUpdateFunc = match(ChessState.pieceFacingDown, {
       white: () => {
         return (event: { dx: number; dy: number }) => {
           position.x += event.dx;

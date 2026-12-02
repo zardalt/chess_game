@@ -200,6 +200,96 @@ button {
   border-radius: 0.3em;
   background-color: var(--primary);
   border: 2px solid var(--accent);
+  flex-direction: column;
+  gap: 0.7em;
+
+  &:popover-open {
+    display: flex;
+  }
+
+  & > * {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  & > .colors > div {
+    & > button {
+      width: 25px;
+      height: 25px;
+      display: inline-block;
+      border: 2px solid gray;
+      border-radius: 999px;
+
+      &.primary {
+        background-color: var(--primary);
+      }
+
+      &.accent {
+        background-color: var(--accent);
+      }
+    }
+  }
+
+  & > .animation {
+    gap: 2em;
+
+    & > input {
+      padding: 0.4em 0.6em;
+
+      /* For mozilla */
+      -moz-appearance: textfield;
+      appearance: textfield;
+      margin: 0;
+
+      /* For chrome */
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        appearance: none;
+      }
+    }
+  }
+
+  & > .rotate {
+    & > input {
+      --toggle-height: 1.8em;
+      --toggle-width: 3.5em;
+      --toggle-inset: 0.2em;
+
+      appearance: none;
+      width: var(--toggle-width);
+      height: var(--toggle-height);
+      background-color: color-mix(in srgb, gray, white 50%);
+      border-radius: 10em;
+      position: relative;
+      transition: bbackground-color 150ms ease;
+
+      &:checked {
+        background-color: var(--accent);
+      }
+
+      &::before {
+        --ball-width: calc(var(--toggle-height) - 0.5em);
+        content: "";
+        position: absolute;
+        height: var(--ball-width);
+        width: var(--ball-width);
+        background-color: white;
+        left: var(--toggle-inset);
+        border-radius: inherit;
+        top: 50%;
+        bottom: 50%;
+        translate: 0 -50%;
+        transition: translate 150ms ease;
+      }
+
+      &:checked::before {
+        translate: calc(
+            var(--toggle-width) - (var(--toggle-inset) * 2) - var(--ball-width)
+          ) -50%;
+      }
+    }
+  }
 }
 
 #programStartup {

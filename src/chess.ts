@@ -1,6 +1,7 @@
 import Board from "./board.js";
 import ChessState from "./chess_state.js";
 import { initializeDialogEvents } from "./dialog.js";
+import { initializeSettingEvents } from "./setting.js";
 import Bishop from "./pieces/bishop.js";
 import King from "./pieces/king.js";
 import Knight from "./pieces/knight.js";
@@ -220,6 +221,7 @@ function startChess(loadPreviousGame = false) {
   new Board(board, loadPreviousGame);
 
   initializeDialogEvents();
+  initializeSettingEvents();
 }
 
 initChess();
