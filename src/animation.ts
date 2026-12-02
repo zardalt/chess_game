@@ -12,7 +12,7 @@ export default class ChessAnimation {
 
   finished!: Promise<Animation>;
 
-  PIECE_MOVE_ANIMATION_OPTIONS: KeyframeAnimationOptions = {
+  static PIECE_MOVE_ANIMATION_OPTIONS: KeyframeAnimationOptions = {
     duration: 500,
     easing: "ease",
     fill: "forwards",
@@ -73,14 +73,14 @@ export default class ChessAnimation {
           },
         ],
       }),
-      this.PIECE_MOVE_ANIMATION_OPTIONS,
+      ChessAnimation.PIECE_MOVE_ANIMATION_OPTIONS,
     ).finished;
   }
 
   removePiece(posTo: string) {
     return ChessState.boardState[posTo]!.element.querySelector("img")!.animate(
       [{ opacity: 1 }, { opacity: 0 }],
-      this.PIECE_MOVE_ANIMATION_OPTIONS,
+      ChessAnimation.PIECE_MOVE_ANIMATION_OPTIONS,
     ).finished;
   }
 

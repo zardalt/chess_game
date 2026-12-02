@@ -1,3 +1,4 @@
+import ChessAnimation from "./animation.js";
 import ChessState from "./chess_state.js";
 import { $id, assert, getFromStorage, setToStorage } from "./utils.js";
 
@@ -10,6 +11,7 @@ assert(ctas);
 const userSettings = getFromStorage("settings", {
   rotateBoard: true,
   pairId: "35",
+  animationSpeed: 50,
 });
 
 function persistSettings() {
@@ -99,9 +101,30 @@ function initRotateSetting() {
   });
 }
 
+function initAnimationSetting() {
+  ChessAnimation.PIECE_MOVE_ANIMATION_OPTIONS.duration =
+    userSettings.animationSpeed * 10;
+
+  const animationSpeed = duringGameSettings?.querySelector(
+    ".animation input",
+  ) as HTMLInputElement;
+  assert(animationSpeed instanceof HTMLInputElement);
+
+  animationSpeed.value = String(userSettings.animationSpeed);
+
+  animationSpeed.addEventListener("change", (e) => {
+    const newSpeed = (e.target as HTMLInputElement).valueAsNumber;
+
+    userSettings.animationSpeed = newSpeed;
+    ChessAnimation.PIECE_MOVE_ANIMATION_OPTIONS.duration = newSpeed * 10;
+    persistSettings();
+  });
+}
+
 export function initializeSettingEvents() {
   initRotateSetting();
   initColorsSetting();
+  initAnimationSetting();
 }
 
 export default userSettings;
