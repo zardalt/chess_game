@@ -5,9 +5,11 @@ import Piece from "./pieces.js";
 export default class Knight extends Piece<PieceMoves> {
   name: PieceType = "knight";
   moves: string[] | null = null;
+  ignoreKingPos: string | undefined = undefined;
 
-  constructor(position: string, signal?: AbortSignal) {
+  constructor(position: string, signal?: AbortSignal, ignoreKingPos?: string) {
     super(position, signal);
+    this.ignoreKingPos = ignoreKingPos;
   }
 
   calculateMoves() {
@@ -61,7 +63,9 @@ export default class Knight extends Piece<PieceMoves> {
       capture: [],
     };
 
-    const ownKingInCheck = ChessState.kingInCheck === ChessState.turn;
+    const ownKingInCheck = this.ignoreKingPos
+      ? false
+      : ChessState.kingInCheck === ChessState.turn;
     if (ownKingInCheck && ChessState.allowedPositions.size === 0) return;
 
     const interPiece = ChessState.interrogatedPiecesTable[this.position];

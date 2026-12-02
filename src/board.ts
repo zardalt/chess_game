@@ -43,6 +43,11 @@ export default class Board {
         13: Chess.piecesImgs.BLACK_PAWN!,
         14: Chess.piecesImgs.BLACK_PAWN!,
         15: Chess.piecesImgs.BLACK_PAWN!,
+        // delete from here
+        // 17: Chess.piecesImgs.BLACK_ROOK!,
+        // 22: Chess.piecesImgs.BLACK_KNIGHT!,
+        // 44: Chess.piecesImgs.WHITE_KING!,
+        // to here
         48: Chess.piecesImgs.WHITE_PAWN!,
         49: Chess.piecesImgs.WHITE_PAWN!,
         50: Chess.piecesImgs.WHITE_PAWN!,
@@ -216,6 +221,7 @@ export default class Board {
         cell.disabled = true;
 
         cell.appendChild(cellPiece);
+        // cell.append(document.createTextNode(String(loopIndex)));
         Board.playArea.appendChild(cell);
 
         ChessState.boardState[cellId] = pieceInfo;
