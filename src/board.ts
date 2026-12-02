@@ -197,6 +197,10 @@ export default class Board {
             splCellPieceImg[0],
             {
               king: () => {
+                if (splCellPieceImg[1] === "b") {
+                  ChessState.blackKingPos = cellId;
+                } else ChessState.whiteKingPos = cellId;
+
                 return { hasCastled: false } as PieceState;
               },
               pawn: () => {

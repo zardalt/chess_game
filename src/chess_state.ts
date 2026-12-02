@@ -689,10 +689,15 @@ const ChessState: ChessState = {
       white: () => this.whitePiecesPos,
       black: () => this.blackPiecesPos,
     })) {
-      if (this.allowedPositions.size > 0) {
-        this.allowedPositions.clear();
-        break;
-      }
+      // This code worked for a long time
+      // but is also probably the cause of a bug.
+      // It has been refactored but if any problem
+      // ensues, uncommenting it might help
+      //
+      // if (this.allowedPositions.size > 0) {
+      //   this.allowedPositions.clear();
+      //   break;
+      // }
 
       if (pos === kingPos) continue;
       const pieceInfo = this.boardState[pos]!;
@@ -723,14 +728,24 @@ const ChessState: ChessState = {
         ).includes(Chess.getOppKingPos())
       ) {
         this.kingInCheck = Chess.getOppPieceColor();
-        match(
+        const allowedPositions = match(
           pieceClass.name,
           {
             knight: () => [pos],
             pawn: () => [pos],
           },
           () => this.calculateAllowedPositions(pos, Chess.getOppKingPos()),
-        ).forEach((allowedPos) => {
+        );
+
+        // This is the refactored code. It should work well,
+        // however, if any bug ensues, comment it and
+        // uncomment the code above.
+        if (allowedPositions.length > 0 && this.allowedPositions.size > 0) {
+          this.allowedPositions.clear();
+          break;
+        }
+
+        allowedPositions.forEach((allowedPos) => {
           this.allowedPositions.add(allowedPos);
         });
       }

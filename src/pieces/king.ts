@@ -144,6 +144,20 @@ export default class King extends Piece<KingMoves> {
       pieceType: PieceType,
       watchOutFor: PieceType[],
     ): boolean => {
+      // If a pawn is on a promotion zone, offsetPosition throws
+      // an error. This can be prevented by short circuiting
+      // if that criteria is met
+
+      if (
+        pieceType === "pawn" &&
+        pos[1] ===
+          match(ChessState.turn, {
+            white: () => "8",
+            black: () => "1",
+          })
+      ) {
+        return true;
+      }
       const pieceClass = new ChessState.pieceClass[pieceType](
         pos,
         undefined,

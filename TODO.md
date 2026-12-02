@@ -28,6 +28,8 @@
 - ~~Make sure the castling behavior adheres to the official rules of castling~~
 - ~~Fix bug where king can move to a position even though it is under attack by a knight~~
 - ~When the king is in checkmate, he can go to a cell which is under attack by an opponent piece. Fix that bug~
+- ~Fix bug where the knight cannot move when the king is in checkmate even though he can capture the piece placing the king in check or block the check path.~
+- ~When trying to validate a king's possible move, if the move is at a promotion zone and it acts as a pawn, offsetPosition throws an assertion error.~
 
 ## Dialogs
 
