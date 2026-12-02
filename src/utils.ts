@@ -127,3 +127,29 @@ export function playSound(s: ChessSounds): Promise<void> {
   sound.volume = Volume[s];
   return sound.play();
 }
+
+const localStorageKeys = {
+  settings: "zardalt_chess_settings",
+} as const;
+
+export function setToStorage(
+  key: keyof typeof localStorageKeys,
+  value: unknown,
+) {
+  localStorage.setItem(localStorageKeys[key], JSON.stringify(value));
+}
+
+export function getFromStorage<T>(
+  key: keyof typeof localStorageKeys,
+  defaultItem: T,
+): T {
+  const item = localStorage.getItem(localStorageKeys[key]);
+
+  if (!item) return defaultItem;
+
+  try {
+    return JSON.parse(item);
+  } catch {
+    return defaultItem;
+  }
+}
