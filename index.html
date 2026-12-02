@@ -36,14 +36,9 @@
       <button><img /></button>
     </div>
 
+    <div id="colorPicker" popover="auto"></div>
+
     <div id="duringGameSettings" popover="auto">
-      <div class="colors">
-        <span>Colors</span>
-        <div>
-          <button class="primary"></button>
-          <button class="accent"></button>
-        </div>
-      </div>
       <div class="animation">
         <label for="animationSpeed">Animation Speed</label>
         <input
@@ -59,6 +54,11 @@
       <div class="rotate">
         <label for="rotateBoard">Rotate Board</label>
         <input type="checkbox" checked="true" id="rotateBoard" />
+      </div>
+      <div class="ctas">
+        <button popovertarget="colorPicker" class="change-colors">
+          Change Colors
+        </button>
       </div>
     </div>
 

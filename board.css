@@ -97,6 +97,14 @@ button {
   }
 }
 
+.classOne {
+  background-color: var(--primary);
+}
+
+.classTwo {
+  background-color: var(--accent);
+}
+
 #capturedPieces > * {
   position: fixed;
   position-anchor: --chess-board;
@@ -195,6 +203,8 @@ button {
   position-area: bottom;
   left: anchor(left);
   top: calc(anchor(bottom) + 0.6em);
+  color: var(--accent);
+  font-weight: 600;
 
   padding: 1em 1.5em;
   border-radius: 0.3em;
@@ -213,29 +223,15 @@ button {
     align-items: center;
   }
 
-  & > .colors > div {
-    & > button {
-      width: 25px;
-      height: 25px;
-      display: inline-block;
-      border: 2px solid gray;
-      border-radius: 999px;
-
-      &.primary {
-        background-color: var(--primary);
-      }
-
-      &.accent {
-        background-color: var(--accent);
-      }
-    }
-  }
-
   & > .animation {
     gap: 2em;
 
     & > input {
       padding: 0.4em 0.6em;
+      background-color: var(--primary);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      border-radius: 0.2em;
 
       /* For mozilla */
       -moz-appearance: textfield;
@@ -262,7 +258,7 @@ button {
       background-color: color-mix(in srgb, gray, white 50%);
       border-radius: 10em;
       position: relative;
-      transition: bbackground-color 150ms ease;
+      transition: background-color 150ms ease;
 
       &:checked {
         background-color: var(--accent);
@@ -274,7 +270,7 @@ button {
         position: absolute;
         height: var(--ball-width);
         width: var(--ball-width);
-        background-color: white;
+        background-color: var(--primary);
         left: var(--toggle-inset);
         border-radius: inherit;
         top: 50%;
@@ -288,6 +284,62 @@ button {
             var(--toggle-width) - (var(--toggle-inset) * 2) - var(--ball-width)
           ) -50%;
       }
+    }
+  }
+
+  & > .ctas {
+    & > button {
+      padding: 0.7em 0.8em;
+      background-color: var(--accent);
+      color: var(--primary);
+      font-weight: 600;
+      border-radius: 0.3em;
+      anchor-name: color-button;
+    }
+  }
+}
+
+#colorPicker {
+  &:popover-open {
+    display: grid;
+  }
+
+  position-anchor: color-button;
+  position-area: bottom right;
+  left: anchor(left);
+  top: calc(anchor(bottom) + 0.5em);
+  grid-template-columns: repeat(2, 1fr);
+  padding: 1em;
+  gap: 0.6em;
+  border: none;
+  border-radius: 0.5em;
+  box-shadow: 0 0 5px rgb(0 0 0 / 0.5);
+  max-height: 300px;
+  overflow: scroll;
+  background-color: var(--primary);
+
+  & > button {
+    border: 2px solid transparent;
+    border-radius: 0.3em;
+    padding: 0.6em 0.9em;
+    display: flex;
+    gap: 0.5em;
+    background-color: color-mix(in srgb, var(--primary), white 30%);
+    box-shadow: 0 0 4px rgb(0 0 0 / 0.2);
+
+    & > span {
+      width: 2em;
+      height: 2em;
+      background-color: var(--color);
+      display: inline-block;
+      border-radius: 555px;
+      box-shadow: 0 0 4px rgb(0 0 0 / 0.2);
+    }
+
+    &.selected {
+      --selected-color: color-mix(in srgb, var(--accent), white 30%);
+      border-color: var(--selected-color);
+      background-color: var(--selected-color);
     }
   }
 }

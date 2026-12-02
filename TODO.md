@@ -78,6 +78,7 @@
 - Make the codebase cleaner and make operations more efficient and document every function and make a function do one thing <!--NEXT-->
 - Create an API other users can use
 - Add a README.md
+- Update the createComponents function to generate all the HTML dynamically except the chessBoard container
 
 ## Not near Future Tasks
 

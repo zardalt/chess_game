@@ -157,14 +157,14 @@ export default class Board {
 
   placePieces() {
     for (let i = 0; i < 8; i++) {
-      let cellColor = isMultipleOf(i, 2) ? this.colorOne : this.colorTwo;
+      let cellClass = isMultipleOf(i, 2) ? "classOne" : "classTwo";
 
       for (let j = 0; j < 8; j++) {
         const loopIndex = i * 8 + j;
         const cellId = Chess.convertNumericPosToAlpha(loopIndex);
 
         const cell = document.createElement("button");
-        cell.style.backgroundColor = cellColor;
+        cell.classList.add(cellClass);
 
         const pieceInfo: PieceInfo = {
           element: cell,
@@ -226,7 +226,7 @@ export default class Board {
 
         ChessState.boardState[cellId] = pieceInfo;
 
-        cellColor = cellColor === this.colorOne ? this.colorTwo : this.colorOne;
+        cellClass = cellClass === "classOne" ? "classTwo" : "classOne";
       }
     }
   }

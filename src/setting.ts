@@ -1,22 +1,91 @@
-import Chess from "./chess.js";
 import ChessState from "./chess_state.js";
 import { $id, assert, getFromStorage, setToStorage } from "./utils.js";
 
-type UserSettings = {
-  rotateBoard: boolean;
-};
+const duringGameSettings = $id("duringGameSettings");
+assert(duringGameSettings);
 
-const userSettings: UserSettings = getFromStorage("settings", {
+const ctas = duringGameSettings!.querySelector(".ctas");
+assert(ctas);
+
+const userSettings = getFromStorage("settings", {
   rotateBoard: true,
+  pairId: "35",
 });
 
 function persistSettings() {
   setToStorage("settings", userSettings);
 }
 
-export function initializeSettingEvents() {
-  const duringGameSettings = $id("duringGameSettings");
+const pairs = {
+  "10": ["#eeeed2", "#769656"],
+  "14": ["#eeeed2", "#000000"],
+  "15": ["#eeeed2", "teal"],
+  "21": ["#baca44", "#eeeed2"],
+  "23": ["#baca44", "#ffffff"],
+  "24": ["#baca44", "#000000"],
+  "25": ["#baca44", "teal"],
+  "30": ["#ffffff", "#769656"],
+  "32": ["#ffffff", "#baca44"],
+  "34": ["#ffffff", "#000000"],
+  "35": ["#ffffff", "teal"],
+  "40": ["#000000", "#769656"],
+  "41": ["#000000", "#eeeed2"],
+  "42": ["#000000", "#baca44"],
+  "43": ["#000000", "#ffffff"],
+  "45": ["#000000", "teal"],
+  "51": ["teal", "#eeeed2"],
+  "52": ["teal", "#baca44"],
+  "53": ["teal", "#ffffff"],
+  "54": ["teal", "#000000"],
+  "01": ["#769656", "#eeeed2"],
+  "03": ["#769656", "#ffffff"],
+  "04": ["#769656", "#000000"],
+} as const;
 
+function changeColor(pairId: keyof typeof pairs) {
+  const pair = pairs[pairId];
+  document.body.style.setProperty("--primary", pair[0]);
+  document.body.style.setProperty("--accent", pair[1]);
+}
+
+function initColorsSetting() {
+  // apply the current colors loaded from localStorage
+  changeColor(userSettings.pairId as keyof typeof pairs);
+
+  const colorPicker = $id("colorPicker");
+  assert(colorPicker);
+
+  for (const key in pairs) {
+    if (pairs.hasOwnProperty(key)) {
+      const pair = pairs[key as keyof typeof pairs];
+
+      const pairContainer = document.createElement("button"),
+        color1 = document.createElement("span"),
+        color2 = document.createElement("span");
+
+      if (userSettings.pairId === key) pairContainer.classList.add("selected");
+
+      pairContainer.addEventListener("click", () => {
+        if (key === userSettings.pairId) return;
+
+        colorPicker?.querySelector(".selected")?.classList.remove("selected");
+        pairContainer.classList.add("selected");
+        userSettings.pairId = key;
+        changeColor(key as keyof typeof pairs);
+
+        persistSettings();
+      });
+
+      color1.style.setProperty("--color", pair[0]);
+      color2.style.setProperty("--color", pair[1]);
+
+      pairContainer.append(color1, color2);
+      colorPicker?.appendChild(pairContainer);
+    }
+  }
+}
+
+function initRotateSetting() {
   const rotateBoard = duringGameSettings!.querySelector(
     ".rotate input",
   ) as HTMLInputElement;
@@ -28,6 +97,11 @@ export function initializeSettingEvents() {
     ChessState.rotateBoard();
     persistSettings();
   });
+}
+
+export function initializeSettingEvents() {
+  initRotateSetting();
+  initColorsSetting();
 }
 
 export default userSettings;

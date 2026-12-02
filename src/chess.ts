@@ -43,6 +43,7 @@ type Chess = {
     errDesc: HTMLParagraphElement;
     ctas: HTMLDivElement;
   };
+  pairId: string;
   capturedPieces: CapturedPieces;
   convertNumericPosToAlpha(n: number): string;
   convertAlphaToNumericPos(pos: string): number;
@@ -73,6 +74,7 @@ const Chess: Chess = {
     errDesc: $id("errDesc") as HTMLParagraphElement,
     ctas: $id("ctas") as HTMLDivElement,
   },
+  pairId: "35",
   capturedPieces: Trick({
     white: {},
     black: {},
