@@ -212,6 +212,7 @@ button {
   border: 2px solid var(--accent);
   flex-direction: column;
   gap: 0.7em;
+  box-shadow: 0 0 5px rgb(from var(--primary) r g b / 0.5);
 
   &:popover-open {
     display: flex;
@@ -225,15 +226,45 @@ button {
 
   & > .animation {
     gap: 0.3em;
-    flex-direction: column;
-    align-items: start;
+    justify-content: space-between;
 
     & > input {
       accent-color: var(--accent);
     }
   }
 
-  & > .rotate {
+  & > .ctas {
+    gap: 0.8em;
+    max-width: 100%;
+    flex-wrap: wrap;
+    text-align: center;
+    justify-content: unset;
+
+    & > button {
+      padding: 0.7em 0.8em;
+      background-color: var(--accent);
+      color: var(--primary);
+      font-weight: 600;
+      border-radius: 0.3em;
+      anchor-name: color-button;
+    }
+  }
+}
+
+#checkboxes {
+  flex-direction: column;
+  gap: 0.8em;
+  align-items: start;
+
+  margin-block-end: 1.5em;
+
+  & > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 2em;
+
     & > input {
       --toggle-height: 1.8em;
       --toggle-width: 3.5em;
@@ -271,17 +302,6 @@ button {
             var(--toggle-width) - (var(--toggle-inset) * 2) - var(--ball-width)
           ) -50%;
       }
-    }
-  }
-
-  & > .ctas {
-    & > button {
-      padding: 0.7em 0.8em;
-      background-color: var(--accent);
-      color: var(--primary);
-      font-weight: 600;
-      border-radius: 0.3em;
-      anchor-name: color-button;
     }
   }
 }
@@ -512,6 +532,7 @@ dialog {
     max-width: 25em;
     padding: 1.25em;
     background-color: var(--primary);
+    border: 3px solid color-mix(in srgb, var(--primary), white 20%);
 
     & > #errTitle {
       font-weight: 600;
@@ -522,7 +543,7 @@ dialog {
 
     & > #errDesc {
       font-size: 0.9rem;
-      color: rgb(90 90 90);
+      color: var(--accent);
       margin-block-end: 2em;
     }
 

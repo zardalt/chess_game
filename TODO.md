@@ -35,6 +35,7 @@
 
 - ~~Show the user a dialog when it is a checkmate~~
 - ~~Show the user a dialog when it is a stalemate~~
+- ~Allow users to modify settings during a game.~
 - Allow users to modify settings before a game starts.
 
 ## Moves
@@ -74,6 +75,7 @@
 - ~When the letters and numbers rotates, make the lettering and numbering still accurate~
 - ~Show the pieces that have been captured~
 - Prevent the player from being able to play till the board is done rotating
+- When black is part of a themePair, the black pieces disappear.
 
 ## Code
 

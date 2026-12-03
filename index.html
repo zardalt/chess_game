@@ -50,11 +50,20 @@
           value="50"
         />
       </div>
-      <div class="rotate">
-        <label for="rotateBoard">Rotate Board</label>
-        <input type="checkbox" checked="true" id="rotateBoard" />
+      <div id="checkboxes">
+        <div class="rotate">
+          <label for="rotateBoard">Rotate Board</label>
+          <input type="checkbox" checked="true" id="rotateBoard" />
+        </div>
+        <div class="show-setting-before-game">
+          <label for="showSettingBeforeGame"
+            >Show Setting Before Every Game</label
+          >
+          <input type="checkbox" checked="true" id="showSettingBeforeGame" />
+        </div>
       </div>
       <div class="ctas">
+        <button class="new-game">New Game</button>
         <button popovertarget="colorPicker" class="change-colors">
           Change Colors
         </button>

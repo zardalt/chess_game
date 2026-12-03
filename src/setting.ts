@@ -1,17 +1,24 @@
 import ChessAnimation from "./animation.js";
+import Chess from "./chess.js";
 import ChessState from "./chess_state.js";
+import { notifyPlayer } from "./dialog.js";
 import { $id, assert, getFromStorage, setToStorage } from "./utils.js";
 
 const duringGameSettings = $id("duringGameSettings");
 assert(duringGameSettings);
 
-const ctas = duringGameSettings!.querySelector(".ctas");
-assert(ctas);
+const ctas = duringGameSettings!.querySelector(".ctas") as HTMLDivElement,
+  checkboxes = duringGameSettings!.querySelector(
+    "#checkboxes",
+  ) as HTMLDivElement;
+assert(ctas instanceof HTMLDivElement);
+assert(checkboxes instanceof HTMLDivElement);
 
 const userSettings = getFromStorage("settings", {
   rotateBoard: true,
   pairId: "35",
   animationSpeed: 50,
+  showSettingBeforeEveryGame: true,
 });
 
 function persistSettings() {
@@ -88,11 +95,11 @@ function initColorsSetting() {
 }
 
 function initRotateSetting() {
-  const rotateBoard = duringGameSettings!.querySelector(
+  const rotateBoard = checkboxes!.querySelector(
     ".rotate input",
   ) as HTMLInputElement;
-
   assert(rotateBoard);
+
   rotateBoard.checked = userSettings.rotateBoard;
   rotateBoard.addEventListener("input", (e) => {
     userSettings.rotateBoard = (e.currentTarget as HTMLInputElement).checked;
@@ -121,10 +128,50 @@ function initAnimationSetting() {
   });
 }
 
+function initNewGameSetting() {
+  const newGame = ctas!.querySelector(".new-game") as HTMLButtonElement;
+  assert(newGame instanceof HTMLButtonElement);
+
+  newGame.addEventListener("click", async () => {
+    const response = await notifyPlayer(
+      "New Game",
+      "Are you sure you want to discard this current game and start a new one?",
+      ["Continue Game", "Start New Game"],
+    );
+
+    Chess.notificationDialog.dialog.close();
+
+    switch (response) {
+      case "Continue Game":
+        break;
+      case "Start New Game":
+        window.alert("Not yet implemented");
+    }
+  });
+}
+
+function initShowSettingBeforeEveryGameSetting() {
+  const input = checkboxes.querySelector(
+    "#showSettingBeforeGame",
+  ) as HTMLInputElement;
+  assert(input instanceof HTMLInputElement);
+
+  input.checked = userSettings.showSettingBeforeEveryGame;
+  input.addEventListener("input", (e) => {
+    userSettings.showSettingBeforeEveryGame = (
+      e.currentTarget as HTMLInputElement
+    ).checked;
+    console.log(userSettings);
+    persistSettings();
+  });
+}
+
 export function initializeSettingEvents() {
   initRotateSetting();
   initColorsSetting();
   initAnimationSetting();
+  initNewGameSetting();
+  initShowSettingBeforeEveryGameSetting();
 }
 
 export default userSettings;
