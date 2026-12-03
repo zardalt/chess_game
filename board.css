@@ -251,6 +251,122 @@ button {
   }
 }
 
+#preGameSettings {
+  --border-radius: 1em;
+
+  padding: 0.3em;
+  background-color: var(--accent);
+  box-shadow: 0 0 2px rgb(from var(--accent) r g b / 0.9);
+  width: 10%;
+  min-width: fit-content;
+  border-radius: var(--border-radius);
+
+  & > form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3em;
+
+    & > div {
+      border-radius: calc(var(--border-radius) - 0.2em);
+      padding: 1em;
+      background-color: var(--primary);
+      color: var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7em;
+
+      & > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 600;
+
+        & input[type="number"] {
+          appearance: textfield;
+          border: none;
+          border-bottom: 1px solid var(--accent);
+          padding: 0.2em;
+          background-color: transparent;
+          color: var(--accent);
+          field-sizing: content;
+
+          &:focus {
+            outline: none;
+            border-bottom-color: var(--capture);
+          }
+
+          &:disabled {
+            border-bottom-color: transparent;
+          }
+        }
+
+        & select {
+          appearance: none;
+          padding: 0.3em 0.6em;
+          border: none;
+          border-radius: 0.2em;
+          color: var(--primary);
+          background-color: var(--accent);
+        }
+      }
+    }
+
+    & .timerContainer {
+      display: flex;
+      align-items: center;
+      gap: 0.8em;
+      margin-inline-start: 2em;
+    }
+
+    & > button {
+      padding-block: 0.5em;
+      border-radius: var(--border-radius);
+      background-color: var(--primary);
+      color: var(--accent);
+      font-weight: 600;
+    }
+  }
+}
+
+input[type="checkbox"] {
+  --toggle-height: 1.8em;
+  --toggle-width: 3.5em;
+  --toggle-inset: 0.2em;
+
+  appearance: none;
+  width: var(--toggle-width);
+  height: var(--toggle-height);
+  background-color: color-mix(in srgb, gray, var(--accent) 50%);
+  border-radius: 10em;
+  position: relative;
+  transition: background-color 150ms ease;
+
+  &:checked {
+    background-color: var(--accent);
+  }
+
+  &::before {
+    --ball-width: calc(var(--toggle-height) - 0.5em);
+    content: "";
+    position: absolute;
+    height: var(--ball-width);
+    width: var(--ball-width);
+    background-color: var(--primary);
+    left: var(--toggle-inset);
+    border-radius: inherit;
+    top: 50%;
+    bottom: 50%;
+    translate: 0 -50%;
+    transition: translate 150ms ease;
+  }
+
+  &:checked::before {
+    translate: calc(
+        var(--toggle-width) - (var(--toggle-inset) * 2) - var(--ball-width)
+      ) -50%;
+  }
+}
+
 #checkboxes {
   flex-direction: column;
   gap: 0.8em;
@@ -264,45 +380,6 @@ button {
     align-items: center;
     width: 100%;
     gap: 2em;
-
-    & > input {
-      --toggle-height: 1.8em;
-      --toggle-width: 3.5em;
-      --toggle-inset: 0.2em;
-
-      appearance: none;
-      width: var(--toggle-width);
-      height: var(--toggle-height);
-      background-color: color-mix(in srgb, gray, white 50%);
-      border-radius: 10em;
-      position: relative;
-      transition: background-color 150ms ease;
-
-      &:checked {
-        background-color: var(--accent);
-      }
-
-      &::before {
-        --ball-width: calc(var(--toggle-height) - 0.5em);
-        content: "";
-        position: absolute;
-        height: var(--ball-width);
-        width: var(--ball-width);
-        background-color: var(--primary);
-        left: var(--toggle-inset);
-        border-radius: inherit;
-        top: 50%;
-        bottom: 50%;
-        translate: 0 -50%;
-        transition: translate 150ms ease;
-      }
-
-      &:checked::before {
-        translate: calc(
-            var(--toggle-width) - (var(--toggle-inset) * 2) - var(--ball-width)
-          ) -50%;
-      }
-    }
   }
 }
 

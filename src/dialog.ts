@@ -1,4 +1,4 @@
-import Chess, { PieceColor, PieceType } from "./chess.js";
+import Chess, { PieceColor, PieceType, startNewGame } from "./chess.js";
 import ChessState from "./chess_state.js";
 import { capitalizeFirstLetter, match, playSound } from "./utils.js";
 
@@ -114,7 +114,7 @@ export function initializeDialogEvents() {
   });
 
   Chess.gameResultDialog.newGameBtn.addEventListener("click", () => {
-    alert("Not yet implemented");
+    startNewGame();
   });
 }
 

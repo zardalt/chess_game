@@ -36,7 +36,8 @@
 - ~~Show the user a dialog when it is a checkmate~~
 - ~~Show the user a dialog when it is a stalemate~~
 - ~Allow users to modify settings during a game.~
-- Allow users to modify settings before a game starts.
+- ~Allow users to modify settings before a game starts.~
+- Promotion dialog does not always open on the right place especially when the pieceFacingDown is black.
 
 ## Moves
 
@@ -55,11 +56,11 @@
 
 ## Customization
 
-- Make the user able to change the board colors
+- ~Make the user able to change the board colors~
 - Make the user able to select who will start
 - Make the user able to select:
-  - The animation duration (none, slow, normal, fast)
-  - Whether the board rotates after a move or not
+  - ~The animation duration~
+  - ~Whether the board rotates after a move or not~
   - Whether to allow undo and redo before a game starts
   - Make the user able to select if there should be time and how long it should be if so.
   - Whether threefold repetitions and fifty moves without a capture will lead to an automatic draw.
@@ -76,6 +77,7 @@
 - ~Show the pieces that have been captured~
 - Prevent the player from being able to play till the board is done rotating
 - When black is part of a themePair, the black pieces disappear.
+- When a new game is started, clear all current state and variables
 
 ## Code
 
@@ -83,6 +85,7 @@
 - Create an API other users can use
 - Add a README.md
 - Update the createComponents function to generate all the HTML dynamically except the chessBoard container
+- Create a favicon and add it
 
 ## Not near Future Tasks
 

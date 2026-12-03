@@ -70,19 +70,49 @@
       </div>
     </div>
 
-    <dialog id="beforeGameSettings">
-      <!--
-        timer                   only pre game
-        start new game
-        load previous game      only program startup
-        animation speed
-        board rotate
-        ask before every game
-        change board colors
-        select who starts       only pre game
-        allow undo and redo     only pre game
-        allow automatic draws   only pre game
-      -->
+    <dialog id="preGameSettings">
+      <form id="preGameForm">
+        <div>
+          <div class="timer">
+            <label for="enableTimer">Enable Timer(minutes)</label>
+            <div class="timerContainer">
+              <input
+                id="timerValue"
+                name="timerValue"
+                type="number"
+                value="10"
+                step="1"
+              />
+              <input
+                id="enableTimer"
+                name="enableTimer"
+                type="checkbox"
+                checked="false"
+              />
+            </div>
+          </div>
+          <div class="starter">
+            <label for="startingPiece">Starting Piece</label>
+            <select name="startingPiece" id="startingPiece">
+              <option value="white">White</option>
+              <option value="black">Black</option>
+            </select>
+          </div>
+          <div class="history">
+            <label for="enableHistory">Enable Undo & Redo</label>
+            <input type="checkbox" id="enableHistory" name="enableHistory" />
+          </div>
+          <div class="automatic-draws">
+            <label for="enableAutomaticDraws">Enable Automatic Draws</label>
+            <input
+              type="checkbox"
+              id="enableAutomaticDraws"
+              name="enableAutomaticDraws"
+            />
+          </div>
+        </div>
+        <button type="submit">Start Game</button>
+      </form>
     </dialog>
 
     <dialog id="resultDialog">

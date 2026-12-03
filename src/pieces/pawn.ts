@@ -195,7 +195,7 @@ export default class Pawn extends Piece<PawnMoves> {
     // satisfied:
 
     // 1. The pieces involved must be on the cell with a file
-    // number of 5 is it is white and 4 if it is black.
+    // number of 5 if it is white and 4 if it is black.
     if (
       match(ChessState.turn, {
         white: () => "5",

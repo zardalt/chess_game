@@ -1,7 +1,7 @@
 import Board from "./board.js";
 import ChessState from "./chess_state.js";
 import { initializeDialogEvents } from "./dialog.js";
-import { initializeSettingEvents } from "./setting.js";
+import { initializeSettingEvents, showPreGameSettings } from "./setting.js";
 import Bishop from "./pieces/bishop.js";
 import King from "./pieces/king.js";
 import Knight from "./pieces/knight.js";
@@ -43,7 +43,10 @@ type Chess = {
     errDesc: HTMLParagraphElement;
     ctas: HTMLDivElement;
   };
-  pairId: string;
+  preGameSettings: {
+    dialog: HTMLDialogElement;
+    form: HTMLFormElement;
+  };
   capturedPieces: CapturedPieces;
   convertNumericPosToAlpha(n: number): string;
   convertAlphaToNumericPos(pos: string): number;
@@ -74,7 +77,10 @@ const Chess: Chess = {
     errDesc: $id("errDesc") as HTMLParagraphElement,
     ctas: $id("ctas") as HTMLDivElement,
   },
-  pairId: "35",
+  preGameSettings: {
+    dialog: Trick($id("preGameSettings")),
+    form: Trick($id("preGameForm")),
+  },
   capturedPieces: Trick({
     white: {},
     black: {},
@@ -215,15 +221,21 @@ function initChess() {
     ?.addEventListener("click", () => startChess(true));
 }
 
+const board = document.getElementById("chessBoard") as HTMLDivElement;
+assert(board instanceof HTMLDivElement);
+
 function startChess(loadPreviousGame = false) {
   programStartup.innerHTML = "";
-  const board = document.getElementById("chessBoard");
+  startNewGame(loadPreviousGame);
+}
 
-  if (!(board instanceof HTMLDivElement)) return;
+export function startNewGame(loadPreviousGame = false) {
+  board.innerHTML = "";
   new Board(board, loadPreviousGame);
 
   initializeDialogEvents();
   initializeSettingEvents();
+  showPreGameSettings();
 }
 
 initChess();

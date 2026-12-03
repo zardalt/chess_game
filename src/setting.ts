@@ -1,5 +1,5 @@
 import ChessAnimation from "./animation.js";
-import Chess from "./chess.js";
+import Chess, { startNewGame } from "./chess.js";
 import ChessState from "./chess_state.js";
 import { notifyPlayer } from "./dialog.js";
 import { $id, assert, getFromStorage, setToStorage } from "./utils.js";
@@ -19,6 +19,15 @@ const userSettings = getFromStorage("settings", {
   pairId: "35",
   animationSpeed: 50,
   showSettingBeforeEveryGame: true,
+  gameSettings: {
+    timer: {
+      enabled: false,
+      timerValue: 10,
+    },
+    startingPiece: "white",
+    allowHistory: true,
+    allowAutomaticDraws: true,
+  },
 });
 
 function persistSettings() {
@@ -145,7 +154,8 @@ function initNewGameSetting() {
       case "Continue Game":
         break;
       case "Start New Game":
-        window.alert("Not yet implemented");
+        startNewGame();
+        break;
     }
   });
 }
@@ -161,7 +171,6 @@ function initShowSettingBeforeEveryGameSetting() {
     userSettings.showSettingBeforeEveryGame = (
       e.currentTarget as HTMLInputElement
     ).checked;
-    console.log(userSettings);
     persistSettings();
   });
 }
@@ -172,6 +181,77 @@ export function initializeSettingEvents() {
   initAnimationSetting();
   initNewGameSetting();
   initShowSettingBeforeEveryGameSetting();
+
+  initPreGameSetting();
+}
+
+function initPreGameSetting() {
+  const timerValue = $id("timerValue") as HTMLInputElement;
+  const enableTimer = $id("enableTimer") as HTMLInputElement;
+  const startingPiece = $id("startingPiece") as HTMLSelectElement;
+  const enableHistory = $id("enableHistory") as HTMLInputElement;
+  const enableAutomaticDraws = $id("enableAutomaticDraws") as HTMLInputElement;
+  assert(timerValue instanceof HTMLInputElement);
+  assert(enableTimer instanceof HTMLInputElement);
+  assert(startingPiece instanceof HTMLSelectElement);
+  assert(enableHistory instanceof HTMLInputElement);
+  assert(enableAutomaticDraws instanceof HTMLInputElement);
+
+  timerValue.disabled = !userSettings.gameSettings.timer.enabled;
+  timerValue.value = String(userSettings.gameSettings.timer.timerValue);
+  enableTimer.checked = userSettings.gameSettings.timer.enabled;
+  enableHistory.checked = userSettings.gameSettings.allowHistory;
+  startingPiece.value = userSettings.gameSettings.startingPiece;
+  enableAutomaticDraws.checked = userSettings.gameSettings.allowAutomaticDraws;
+
+  Chess.preGameSettings.form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target as HTMLFormElement);
+
+    const enableTimer = formData.get("enableTimer") === "on";
+    const timerValueAsNumber = Number(
+      enableTimer
+        ? formData.get("timerValue")
+        : userSettings.gameSettings.timer.timerValue,
+    );
+
+    if (timerValueAsNumber < 0.5 || timerValueAsNumber > 120) {
+      await notifyPlayer(
+        "Invalid Range",
+        "Timer cannot be less than 0.5 or greater than 120. Your current timer value is " +
+          timerValueAsNumber +
+          " minutes.",
+        ["Change Timer"],
+      );
+      Chess.notificationDialog.dialog.close();
+      timerValue.focus();
+      return;
+    }
+
+    userSettings.gameSettings = {
+      timer: {
+        enabled: enableTimer,
+        timerValue: Number.isNaN(timerValueAsNumber) ? 10 : timerValueAsNumber,
+      },
+      allowAutomaticDraws: formData.get("enableAutomaticDraws") === "on",
+      allowHistory: formData.get("enableHistory") === "on",
+      startingPiece: (formData.get("startingPiece") as string) || "white",
+    };
+
+    persistSettings();
+    Chess.preGameSettings.dialog.close();
+  });
+
+  enableTimer.addEventListener("input", (e) => {
+    timerValue.disabled = !(e.target as HTMLInputElement).checked;
+  });
+}
+
+export function showPreGameSettings() {
+  if (!userSettings.showSettingBeforeEveryGame) return;
+
+  Chess.preGameSettings.dialog.showModal();
 }
 
 export default userSettings;
