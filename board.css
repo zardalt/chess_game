@@ -473,11 +473,9 @@ input[type="checkbox"] {
 /* ================================= */
 
 #pawnPromotion {
-  position: absolute;
-  position-anchor: --promoteCell;
-  position-area: right;
-  top: anchor(top);
   --pawn-promotion-translate-direction: -100%;
+  position: fixed;
+  max-height: 255px;
 
   transition:
     scale ease-out 100ms,

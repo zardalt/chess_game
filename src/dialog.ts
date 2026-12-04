@@ -1,6 +1,6 @@
 import Chess, { PieceColor, PieceType, startNewGame } from "./chess.js";
 import ChessState from "./chess_state.js";
-import { capitalizeFirstLetter, match, playSound } from "./utils.js";
+import { capitalizeFirstLetter, match, playSound, dbg } from "./utils.js";
 
 type PromotionPieces = Omit<Omit<PieceType, "pawn">, "king">;
 const promotionPieces: PromotionPieces[] = [
@@ -51,8 +51,35 @@ const drawReason = {
     "Drawing by resignation happens if a player resigns but no sequence of legal moves would have allowed the opponent to checkmate that player.",
 } as const;
 
-export async function getPawnPromotion(): Promise<PromotionPieces> {
-  playSound("notify");
+let popoverOpen = false;
+
+const popoverCSS = [
+  " --pawn-promotion-translate-direction: -100%; flex-direction: column",
+  " --pawn-promotion-translate-direction: 100%; flex-direction: column-reverse",
+] as const;
+
+export async function getPawnPromotion(
+  elem: HTMLButtonElement,
+): Promise<PromotionPieces> {
+  if (!popoverOpen) {
+    // align the popover beside the cell it's going to
+    const bcr = elem.getBoundingClientRect();
+    if (ChessState.pieceFacingDown === ChessState.turn) {
+      Chess.pawnPromotionPopover.style.cssText += popoverCSS[0];
+      Chess.pawnPromotionPopover.style.translate = `${bcr.right}px ${bcr.top}px`;
+    } else {
+      Chess.pawnPromotionPopover.style.cssText += popoverCSS[1];
+      Chess.pawnPromotionPopover.style.translate = `${bcr.right}px ${bcr.bottom - window.parseFloat(window.getComputedStyle(Chess.pawnPromotionPopover).getPropertyValue("max-height"))}px`;
+    }
+
+    Chess.pawnPromotionPopover.showPopover();
+    playSound("notify");
+    popoverOpen = true;
+  } else {
+    popoverOpen = false;
+    Chess.pawnPromotionPopover.hidePopover();
+    return Promise.reject();
+  }
 
   const cntrl = new AbortController();
 
@@ -60,10 +87,11 @@ export async function getPawnPromotion(): Promise<PromotionPieces> {
     "beforetoggle",
     (e) => {
       if (e.newState === "closed") {
-        ChessState.pawnPromotionPopoverAnchor?.style.removeProperty(
-          "anchor-name",
-        );
+        setTimeout(() => {
+          popoverOpen = false;
+        }, 200);
         cntrl.abort();
+        return;
       }
     },
     { signal: cntrl.signal },

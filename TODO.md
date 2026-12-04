@@ -37,7 +37,7 @@
 - ~~Show the user a dialog when it is a stalemate~~
 - ~Allow users to modify settings during a game.~
 - ~Allow users to modify settings before a game starts.~
-- Promotion dialog does not always open on the right place especially when the pieceFacingDown is black.
+- ~Promotion dialog does not always open on the right place especially when the pieceFacingDown is black.~
 
 ## Moves
 

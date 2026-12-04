@@ -153,3 +153,8 @@ export function getFromStorage<T>(
     return defaultItem;
   }
 }
+
+export function dbg<T>(value: T, name?: string) {
+  console.log(name ? name + ":" : "", value);
+  return value;
+}

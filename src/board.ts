@@ -42,12 +42,8 @@ export default class Board {
         12: Chess.piecesImgs.BLACK_PAWN!,
         13: Chess.piecesImgs.BLACK_PAWN!,
         14: Chess.piecesImgs.BLACK_PAWN!,
-        15: Chess.piecesImgs.BLACK_PAWN!,
-        // delete from here
-        // 17: Chess.piecesImgs.BLACK_ROOK!,
-        // 22: Chess.piecesImgs.BLACK_KNIGHT!,
-        // 44: Chess.piecesImgs.WHITE_KING!,
-        // to here
+        // change to black
+        15: Chess.piecesImgs.WHITE_PAWN!,
         48: Chess.piecesImgs.WHITE_PAWN!,
         49: Chess.piecesImgs.WHITE_PAWN!,
         50: Chess.piecesImgs.WHITE_PAWN!,
@@ -55,7 +51,8 @@ export default class Board {
         52: Chess.piecesImgs.WHITE_PAWN!,
         53: Chess.piecesImgs.WHITE_PAWN!,
         54: Chess.piecesImgs.WHITE_PAWN!,
-        55: Chess.piecesImgs.WHITE_PAWN!,
+        // change to white
+        55: Chess.piecesImgs.BLACK_PAWN!,
         56: Chess.piecesImgs.WHITE_ROOK!,
         57: Chess.piecesImgs.WHITE_KNIGHT!,
         58: Chess.piecesImgs.WHITE_BISHOP!,
@@ -225,7 +222,9 @@ export default class Board {
         cell.disabled = true;
 
         cell.appendChild(cellPiece);
-        // cell.append(document.createTextNode(String(loopIndex)));
+        // Uncomment this when you want to know the numeric equivalent
+        // of each cells position
+        cell.append(document.createTextNode(String(loopIndex)));
         Board.playArea.appendChild(cell);
 
         ChessState.boardState[cellId] = pieceInfo;

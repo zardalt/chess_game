@@ -46,8 +46,6 @@ type ChessState = {
   hints: string[];
   interactables: Interactable[];
   currentHintPos: string | null;
-  currentPromotionPopover: HTMLButtonElement[];
-  pawnPromotionPopoverAnchor: HTMLButtonElement | null;
   whiteKingPos: string;
   blackKingPos: string;
   kingInCheck: PieceColor | null;
@@ -109,8 +107,6 @@ const ChessState: ChessState = {
   hints: [],
   interactables: [],
   currentHintPos: null,
-  currentPromotionPopover: [],
-  pawnPromotionPopoverAnchor: null,
   whiteKingPos: "e1",
   blackKingPos: "e8",
   kingInCheck: null,
@@ -224,39 +220,10 @@ const ChessState: ChessState = {
       this.hints.push(toPos);
     });
 
-    const initPopover = (element: HTMLButtonElement) => {
-      element.popoverTargetElement = Chess.pawnPromotionPopover;
-      element.popoverTargetAction = "toggle";
-
-      this.currentPromotionPopover.push(element);
-
-      if (this.pieceFacingDown === this.turn) {
-        Chess.pawnPromotionPopover.style.top = "anchor(top)";
-        Chess.pawnPromotionPopover.style.bottom = "unset";
-        Chess.pawnPromotionPopover.style.setProperty(
-          "--pawn-promotion-translate-direction",
-          "-100%",
-        );
-        Chess.pawnPromotionPopover.style.flexDirection = "column";
-      } else {
-        Chess.pawnPromotionPopover.style.top = "unset";
-        Chess.pawnPromotionPopover.style.bottom = "anchor(bottom)";
-        Chess.pawnPromotionPopover.style.setProperty(
-          "--pawn-promotion-translate-direction",
-          "100%",
-        );
-        Chess.pawnPromotionPopover.style.flexDirection = "column-reverse";
-      }
-    };
-
     // Pawn promotion
     const promotionMovePos = (piece as Pawn).validMoves!.promote?.move;
     if (promotionMovePos) {
       const promotionOperation = async () => {
-        this.pawnPromotionPopoverAnchor?.style.removeProperty("anchor-name");
-        element.style.setProperty("anchor-name", "--promoteCell");
-        this.pawnPromotionPopoverAnchor = element;
-
         await this.promotePawn("move", pos, promotionMovePos);
         this.postOperation();
       };
@@ -270,13 +237,11 @@ const ChessState: ChessState = {
 
       this.interactables.push(
         createInteraction(element, () => {
-          Chess.pawnPromotionPopover.showPopover();
           promotionOperation();
         }),
       );
 
       element.classList.add("hint", "promote");
-      initPopover(element);
       this.hints.push(promotionMovePos);
     }
 
@@ -357,40 +322,28 @@ const ChessState: ChessState = {
       }
 
       // Promote by capture
-      const capturePromoteOperation = async (
-        element: HTMLButtonElement,
-        move: string,
-      ) => {
-        this.pawnPromotionPopoverAnchor?.style.removeProperty("anchor-name");
-        element.style.setProperty("anchor-name", "--promoteCell");
-        this.pawnPromotionPopoverAnchor = element;
-
-        await this.promotePawn("capture", pos, move);
-        this.postOperation();
+      const capturePromoteOperation = async (move: string) => {
+        this.promotePawn("capture", pos, move)
+          .then(() => this.postOperation())
+          .catch(() => {});
       };
 
       (piece as Pawn).validMoves!.promote.capture.forEach((move) => {
         const element = this.boardState[move]!.element;
         element.disabled = false;
 
-        element.addEventListener(
-          "click",
-          () => capturePromoteOperation(element, move),
-          {
-            signal: this.hintController.signal,
-          },
-        );
+        element.addEventListener("click", () => capturePromoteOperation(move), {
+          signal: this.hintController.signal,
+        });
 
         this.interactables.push(
           createInteraction(element, () => {
-            Chess.pawnPromotionPopover.showPopover();
-            capturePromoteOperation(element, move);
+            capturePromoteOperation(move);
           }),
         );
 
         element.classList.add("hint", "promote");
 
-        initPopover(element);
         this.hints.push(move);
       });
     }
@@ -445,12 +398,6 @@ const ChessState: ChessState = {
     if (this.hints.length === 0) return;
 
     this.hintController.abort();
-
-    this.currentPromotionPopover.forEach((elem) => {
-      elem.popoverTargetElement = null;
-      elem.popoverTargetAction = "";
-    });
-    this.currentPromotionPopover = [];
 
     this.hints.forEach((hintPos) => {
       const element = this.boardState[hintPos]!.element;
@@ -574,7 +521,9 @@ const ChessState: ChessState = {
   },
 
   async promotePawn(operationType, fromPos, toPos) {
-    const promoteTo = await getPawnPromotion();
+    const pieceInfo = this.boardState[toPos]!;
+
+    const promoteTo = await getPawnPromotion(pieceInfo.element);
 
     switch (operationType) {
       case "move":
@@ -585,8 +534,6 @@ const ChessState: ChessState = {
           toPos,
         });
     }
-
-    const pieceInfo = this.boardState[toPos]!;
 
     const newImg = Chess.getImgPath(promoteTo + `-${this.turn[0]}`);
 
